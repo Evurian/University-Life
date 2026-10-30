@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { crearPartida } from '../core/simulacion.ts'
 import { BALANCE } from '../data/balance.ts'
-import { NOMBRES_ASIGNATURAS, useJuego } from '../store/juego.ts'
+import { CLAVE_GUARDADO } from '../store/guardado.ts'
+import { estadoAlAbrir, NOMBRES_ASIGNATURAS, useJuego } from '../store/juego.ts'
 import { App } from '../ui/App.tsx'
 
 const clic = (nombre: string | RegExp) =>
@@ -21,6 +22,13 @@ function elegirEnEvento(dialogo: HTMLElement, indice = 0) {
   fireEvent.click(within(dialogo).getByRole('button', { name: 'Confirmar elección' }))
 }
 
+/** Simula recargar la página: se desmonta todo y el store se vuelve a abrir desde el guardado. */
+function recargar() {
+  cleanup()
+  useJuego.setState(estadoAlAbrir())
+  render(<App />)
+}
+
 /** Deja la partida a una semana balanceada de la crisis. */
 function alBordeDeLaCrisis() {
   useJuego.setState({ estado: { ...crearPartida(1, BALANCE.asignaturas), estres: 79 } })
@@ -28,7 +36,10 @@ function alBordeDeLaCrisis() {
   clic('Trabajo semanal en todos')
 }
 
-beforeEach(() => useJuego.setState({ estado: null, resumen: [] }))
+beforeEach(() => {
+  localStorage.clear()
+  useJuego.setState(estadoAlAbrir())
+})
 afterEach(cleanup)
 
 describe('interfaz', () => {
@@ -335,6 +346,48 @@ describe('interfaz', () => {
     expect(titulo()).toBe('Abandono')
   })
 
+  it('retirar un curso pide elegir cuál y lo quita de las decisiones', () => {
+    alBordeDeLaCrisis()
+    fireEvent.click(confirmar())
+    clic('Retirar un curso')
+    clic('Volver')
+    clic('Retirar un curso')
+    clic('Retirar Física')
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(titulo()).toBe('Semana 2 de 16')
+    expect(screen.getByRole('region', { name: 'Qué pasó' }).textContent).toContain(
+      'Retiraste Física',
+    )
+    const panel = screen.getByRole('region', { name: 'Decisiones de la semana' })
+    expect(within(panel).queryByText('Física')).toBeNull()
+    // El atajo y la confirmación funcionan con los cursos que quedan.
+    clic('Descansar en todos')
+    expect(confirmar()).toHaveProperty('disabled', false)
+    fireEvent.click(confirmar())
+    expect(useJuego.getState().estado?.semana).toBe(3)
+  })
+
+  it('después de la semana del Parcial 2 ya no se ofrece el retiro', () => {
+    useJuego.setState({
+      estado: { ...crearPartida(1, BALANCE.asignaturas), estres: 79, semana: 11 },
+    })
+    render(<App />)
+    clic('Trabajo semanal en todos')
+    fireEvent.click(confirmar())
+    expect(screen.getByRole('dialog', { name: 'Crisis de estrés' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Retirar un curso' })).toBeNull()
+  })
+
+  it('el sabático pide confirmación y termina con su propio final', () => {
+    alBordeDeLaCrisis()
+    fireEvent.click(confirmar())
+    clic('Semestre sabático')
+    expect(useJuego.getState().estado?.fase).toBe('crisis')
+    clic('Confirmar sabático')
+    expect(titulo()).toBe('Semestre sabático')
+  })
+
   describe('eventos', () => {
     /** Avanza una partida exigente hasta que una semana empieza con evento, y la muestra. */
     function hastaUnEvento() {
@@ -498,6 +551,72 @@ describe('interfaz', () => {
         expect(screen.queryByRole('dialog')).toBeNull()
       }
       expect(screen.queryByRole('button', { name: /^Ver evento/ })).toBeNull()
+    })
+  })
+
+  describe('guardado', () => {
+    it('al recargar se vuelve a la misma semana con las decisiones ya tomadas', () => {
+      render(<App />)
+      clic('Empezar')
+      clic('Trabajo semanal en todos')
+      fireEvent.click(confirmar())
+      const antes = useJuego.getState().estado
+      recargar()
+      expect(useJuego.getState().estado).toStrictEqual(antes)
+      expect(titulo()).toBe('Semana 2 de 16')
+    })
+
+    it('recargar en plena crisis vuelve a la crisis sin resolver', () => {
+      // La partida tiene que haberse guardado sola: se arranca desde la acción del store.
+      useJuego.getState().nueva(BALANCE.asignaturas.length, null, 1)
+      useJuego.setState({ estado: { ...useJuego.getState().estado!, estres: 79 } })
+      useJuego.getState().decidir(BALANCE.asignaturas.map(() => 'balanceada'))
+      expect(useJuego.getState().estado?.fase).toBe('crisis')
+
+      recargar()
+      expect(screen.getByRole('dialog', { name: 'Crisis de estrés' })).toBeTruthy()
+      clic('Forzar la semana')
+      expect(useJuego.getState().estado?.historial[0]?.crisis).toBe('forzar')
+    })
+
+    it('guardar y salir lleva al inicio, desde donde se continúa la partida', () => {
+      render(<App />)
+      clic('Empezar')
+      clic('Descansar en todos')
+      fireEvent.click(confirmar())
+      const evento = screen.queryByRole('dialog', { name: /^Evento:/ })
+      if (evento) elegirEnEvento(evento)
+      const antes = useJuego.getState().estado
+
+      clic('Guardar y salir al inicio')
+      expect(titulo()).toBe('UniversityLife')
+      const continuar = screen.getByRole('region', { name: 'Tienes una partida a medias' })
+      expect(continuar.textContent).toContain('Semana 2 de 16')
+      recargar()
+      expect(titulo()).toBe('Semana 2 de 16')
+      clic('Guardar y salir al inicio')
+      clic('Continuar partida')
+      expect(useJuego.getState().estado).toStrictEqual(antes)
+    })
+
+    it('al terminar la partida y volver al inicio se borra el guardado', () => {
+      alBordeDeLaCrisis()
+      fireEvent.click(confirmar())
+      clic('Abandonar la carrera')
+      clic('Confirmar abandono')
+      expect(localStorage.getItem(CLAVE_GUARDADO)).not.toBeNull()
+      clic('Jugar de nuevo')
+      expect(localStorage.getItem(CLAVE_GUARDADO)).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Continuar partida' })).toBeNull()
+    })
+
+    it('un guardado dañado se descarta y se avisa', () => {
+      localStorage.setItem(CLAVE_GUARDADO, '{"version":1,"estado":')
+      recargar()
+      expect(titulo()).toBe('UniversityLife')
+      expect(screen.getByRole('status').textContent).toContain('No se pudo recuperar')
+      expect(screen.queryByRole('button', { name: 'Continuar partida' })).toBeNull()
+      expect(localStorage.getItem(CLAVE_GUARDADO)).toBeNull()
     })
   })
 })

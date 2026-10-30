@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   efectoDecision,
   esRutina,
+  cursosActivos,
   estresPrevisto,
   margenEntregas,
   notaEstimada,
@@ -21,6 +22,8 @@ import { conSigno, DECISIONES_CORTAS, exigencia, n1, rendimientoHoras, ZONAS } f
 import { Valor } from './Valor.tsx'
 
 const DECISIONES = Object.keys(BALANCE.decisiones) as DecisionId[]
+/** Decisión de relleno para un curso retirado: el núcleo no la aplica. */
+const RELLENO: DecisionId = 'salud'
 const NECESARIOS = BALANCE.entregasRegularidad
 
 type Elegidas = (DecisionId | null)[]
@@ -165,12 +168,19 @@ function Curso({
 export function PanelDecision({ estado }: { estado: Estado }) {
   const decidir = useJuego((s) => s.decidir)
   const [vista, setVista] = useState<Vista>(vistaInicial)
-  const vacias: Elegidas = estado.asignaturas.map(() => null)
+  const activos = cursosActivos(estado)
+  // Un curso retirado no se decide: su decisión se rellena y el núcleo la ignora.
+  const vacias: Elegidas = estado.asignaturas.map((a) => (a.retirada === null ? null : RELLENO))
   // Las elecciones y el curso abierto valen solo para la semana en que se hicieron.
-  const [seleccion, setSeleccion] = useState({ semana: estado.semana, elegidas: vacias, curso: 0 })
+  const [seleccion, setSeleccion] = useState({
+    semana: estado.semana,
+    elegidas: vacias,
+    curso: activos[0]!,
+  })
   const vigente = seleccion.semana === estado.semana
   const elegidas = vigente ? seleccion.elegidas : vacias
-  const abierto = vigente ? seleccion.curso : 0
+  const abierto = vigente ? seleccion.curso : activos[0]!
+  const posicion = activos.indexOf(abierto)
   const fijar = (nuevas: Elegidas, curso = abierto) =>
     setSeleccion({ semana: estado.semana, elegidas: nuevas, curso })
 
@@ -180,7 +190,7 @@ export function PanelDecision({ estado }: { estado: Estado }) {
   const faltan = elegidas.length - completas.length
   const esParcial = parcialDeSemana(estado.semana) !== -1
   const rutina = esRutina(estado, completas)
-  const previsto = estresPrevisto(estado, completas)
+  const previsto = estresPrevisto(estado, elegidas)
   const zonaPrevista = zonaDe(previsto)
   const costeRutina = `${conSigno(-BALANCE.rutina.alivioEstres)} de estrés, pero ${conSigno(Math.round((BALANCE.rutina.multHor - 1) * 100))} % de horas de estudio`
   const evento = estado.evento && eventoPorId(estado.evento.id)
@@ -202,7 +212,6 @@ export function PanelDecision({ estado }: { estado: Estado }) {
       />
     )
   }
-  const ultimo = estado.asignaturas.length - 1
 
   return (
     <section className="panel panel-decision" aria-label="Decisiones de la semana">
@@ -246,7 +255,9 @@ export function PanelDecision({ estado }: { estado: Estado }) {
               key={d}
               type="button"
               disabled={bloqueado}
-              onClick={() => fijar(estado.asignaturas.map(() => d))}
+              onClick={() =>
+                fijar(estado.asignaturas.map((a) => (a.retirada === null ? d : RELLENO)))
+              }
             >
               {DECISIONES_CORTAS[d]} en todos
             </button>
@@ -255,42 +266,49 @@ export function PanelDecision({ estado }: { estado: Estado }) {
       </div>
 
       {vista === 'todos' ? (
-        <div className="lista-cursos">{estado.asignaturas.map((_, i) => curso(i))}</div>
+        <div className="lista-cursos">{activos.map((i) => curso(i))}</div>
       ) : (
         <div className="uno-a-uno">
           <ol className="pasos-cursos" aria-label="Cursos">
-            {estado.asignaturas.map((a, i) => (
-              <li key={a.nombre}>
-                <button
-                  type="button"
-                  className={elegidas[i] ? 'decidido' : undefined}
-                  aria-label={`Ir a ${a.nombre}`}
-                  aria-current={i === abierto ? 'step' : undefined}
-                  onClick={() => fijar(elegidas, i)}
-                >
-                  {a.nombre}
-                  <small>{elegidas[i] ? DECISIONES_CORTAS[elegidas[i]] : 'Sin decidir'}</small>
-                </button>
-              </li>
-            ))}
+            {activos
+              .map((i) => estado.asignaturas[i]!)
+              .map((a, j) => {
+                const i = activos[j]!
+                return (
+                  <li key={a.nombre}>
+                    <button
+                      type="button"
+                      className={elegidas[i] ? 'decidido' : undefined}
+                      aria-label={`Ir a ${a.nombre}`}
+                      aria-current={i === abierto ? 'step' : undefined}
+                      onClick={() => fijar(elegidas, i)}
+                    >
+                      {a.nombre}
+                      <small>{elegidas[i] ? DECISIONES_CORTAS[elegidas[i]] : 'Sin decidir'}</small>
+                    </button>
+                  </li>
+                )
+              })}
           </ol>
           {curso(abierto, true)}
           <div className="navegacion-cursos">
             <button
               type="button"
-              disabled={abierto === 0}
-              onClick={() => fijar(elegidas, abierto - 1)}
+              disabled={posicion === 0}
+              onClick={() => fijar(elegidas, activos[posicion - 1])}
             >
               ← Anterior
             </button>
             <span>
-              Curso {abierto + 1} de {estado.asignaturas.length}
+              Curso {posicion + 1} de {activos.length}
             </span>
             <button
               type="button"
-              className={elegidas[abierto] && abierto < ultimo ? 'sugerido' : undefined}
-              disabled={abierto === ultimo}
-              onClick={() => fijar(elegidas, abierto + 1)}
+              className={
+                elegidas[abierto] && posicion < activos.length - 1 ? 'sugerido' : undefined
+              }
+              disabled={posicion === activos.length - 1}
+              onClick={() => fijar(elegidas, activos[posicion + 1])}
             >
               Siguiente →
             </button>

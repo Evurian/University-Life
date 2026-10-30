@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useJuego } from '../store/juego.ts'
 import type { Estado } from '../core/simulacion.ts'
 import { BALANCE } from '../data/balance.ts'
 import { eventoPorId } from '../data/eventos.ts'
@@ -19,6 +20,7 @@ function proximoParcial(semana: number): string {
 }
 
 export function Dashboard({ estado }: { estado: Estado }) {
+  const pausar = useJuego((s) => s.pausar)
   const [vista, setVista] = useState<number | null>(null)
   // Semana cuyo evento, ya resuelto, se está volviendo a mirar.
   const [eventoAbierto, setEventoAbierto] = useState<number | null>(null)
@@ -54,6 +56,11 @@ export function Dashboard({ estado }: { estado: Estado }) {
                 </span>
               </button>
             )}
+            <p>
+              <button type="button" className="pausar" onClick={pausar}>
+                Guardar y salir al inicio
+              </button>
+            </p>
           </div>
           <div>
             <Calendario estado={estado} vista={vista} onVer={setVista} />

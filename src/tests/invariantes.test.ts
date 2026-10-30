@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   aplicarDecisiones,
   crearPartida,
+  cursosActivos,
+  puedeRetirar,
   resolverCrisis,
   resolverEvento,
   resultado,
@@ -12,18 +14,20 @@ import { siguiente } from '../core/rng.ts'
 import { BALANCE, type DecisionId, type DificultadId } from '../data/balance.ts'
 
 const DECISIONES = Object.keys(BALANCE.decisiones) as DecisionId[]
-const OPCIONES: OpcionCrisis[] = ['forzar', 'forzar', 'reposo', 'reposo', 'abandono']
+const OPCIONES: OpcionCrisis[] = ['forzar', 'forzar', 'reposo', 'reposo', 'retiro', 'abandono']
 const DIFICULTADES: (DificultadId | null)[] = [null, 'relajado', 'normal', 'exigente']
 
-/** Una decisión por curso, una opción de crisis o el índice de una opción de evento. */
-type Accion = DecisionId[] | OpcionCrisis | number
+/** Una decisión por curso, una opción de crisis (con el curso, si es un retiro) o una opción de evento. */
+type Accion = DecisionId[] | OpcionCrisis | [OpcionCrisis, number] | number
 
 const aplicar = (e: Estado, accion: Accion): Estado =>
   typeof accion === 'number'
     ? resolverEvento(e, accion)
     : typeof accion === 'string'
       ? resolverCrisis(e, accion)
-      : aplicarDecisiones(e, accion)
+      : typeof accion[1] === 'number'
+        ? resolverCrisis(e, accion[0] as OpcionCrisis, accion[1])
+        : aplicarDecisiones(e, accion as DecisionId[])
 
 function congelar<T>(valor: T): T {
   if (typeof valor === 'object' && valor !== null && !Object.isFrozen(valor)) {
@@ -31,6 +35,14 @@ function congelar<T>(valor: T): T {
     Object.values(valor).forEach(congelar)
   }
   return valor
+}
+
+/** El retiro solo se elige cuando se puede, y sobre un curso que se siga cursando. */
+function opcionCrisis(e: Estado, opcion: OpcionCrisis, azar: (n: number) => number): Accion {
+  if (opcion !== 'retiro') return opcion
+  if (!puedeRetirar(e)) return 'forzar'
+  const activos = cursosActivos(e)
+  return ['retiro', activos[azar(activos.length)]!]
 }
 
 /** Juega una partida al azar. Cada estado se congela: si el núcleo mutara su entrada, lanzaría. */
@@ -53,7 +65,7 @@ function partidaAlAzar(semilla: number): {
       e.fase === 'evento'
         ? azar(2)
         : e.fase === 'crisis'
-          ? OPCIONES[azar(OPCIONES.length)]!
+          ? opcionCrisis(e, OPCIONES[azar(OPCIONES.length)]!, azar)
           : e.asignaturas.map(() => DECISIONES[azar(DECISIONES.length)]!)
     e = congelar(aplicar(e, accion))
     acciones.push(accion)
@@ -88,10 +100,14 @@ describe('invariantes en partidas al azar', () => {
     for (const { estados } of partidas) {
       const fin = estados.at(-1)!
       expect(fin.historial.map((r) => r.semana)).toEqual(fin.historial.map((_, i) => i + 1))
-      if (fin.abandono) continue
+      if (fin.salida) continue
       expect(fin.semana).toBe(BALANCE.semanasTotales)
       expect(fin.historial).toHaveLength(BALANCE.semanasConDecision)
-      expect(fin.asignaturas.every((a) => a.notas.length === 3)).toBe(true)
+      // Un curso retirado conserva solo los parciales rendidos antes de la semana del retiro.
+      for (const a of fin.asignaturas) {
+        const rendidos = BALANCE.semanasParcial.filter((s) => a.retirada === null || s < a.retirada)
+        expect(a.notas).toHaveLength(rendidos.length)
+      }
     }
   })
 
@@ -114,7 +130,7 @@ describe('invariantes en partidas al azar', () => {
       const r = resultado(fin)
       expect(r.ovr).toBeGreaterThanOrEqual(BALANCE.ovr.min)
       expect(r.ovr).toBeLessThanOrEqual(BALANCE.ovr.max)
-      expect(r.final === 'abandono').toBe(fin.abandono)
+      expect(r.final === fin.salida).toBe(fin.salida !== null)
       if (r.final === 'beca') {
         expect(BALANCE.beca.ovrMinPorCursos[fin.asignaturas.length]).toBeDefined()
         expect(r.asignaturas.every((a) => a.aprobada)).toBe(true)

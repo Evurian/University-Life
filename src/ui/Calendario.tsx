@@ -1,4 +1,4 @@
-import { parcialDeSemana, zonaDe, type Estado } from '../core/simulacion.ts'
+import { cursaba, parcialDeSemana, zonaDe, type Estado } from '../core/simulacion.ts'
 import { BALANCE } from '../data/balance.ts'
 import { eventoPorId } from '../data/eventos.ts'
 import { DECISIONES_CORTAS, n1, TIPO_EVENTO, ZONAS } from './textos.ts'
@@ -44,7 +44,12 @@ export function Calendario({ estado, vista, onVer }: Props) {
               )}
               {registro?.perdida && <span className="perdida">✕</span>}
               {!registro?.perdida &&
-                registro?.decisiones?.map((d, i) => <i key={i} className={`punto ${d}`} />)}
+                registro?.decisiones?.map(
+                  (d, i) =>
+                    cursaba(estado.asignaturas[i]!, registro.semana) && (
+                      <i key={i} className={`punto ${d}`} />
+                    ),
+                )}
             </span>
             {promedio !== undefined && promedio !== null && (
               <span className="media">{n1(promedio)}</span>

@@ -27,7 +27,7 @@ Las fuentes **Inter** vienen de `@fontsource-variable/inter` y se empaquetan en 
 - **El build de producción funciona.** Verificado con `npm ci && npm run build`: `tsc -b` pasa sin errores y Vite 8.3.2 genera `dist/` en ~0.3 s.
 - **CI existente** (`.github/workflows/ci.yml`): en cada `push` y `pull_request` corre `npm ci`, `npm run lint`, `npm run typecheck` y `npm run coverage` sobre Node 24. **No hay job de build ni de deploy.**
 - **No hay `base` en `vite.config.ts`.** Vite genera rutas absolutas (`/assets/...`, `/favicon.svg`). Esto sirve si el juego se publica en la **raíz de un dominio** (`https://juego.example/`), pero **obliga a cambiar `base` si se publica en una subruta** (caso de GitHub Pages de proyecto: `https://evurian.github.io/University-Life/`).
-- **No hay guardado de partida** (está previsto para la Fase 3), así que no hay estado local que migrar ni versionar en el despliegue.
+- **Guardado de partida en `localStorage`** (clave `universitylife:partida`, con versión). Si un despliegue cambia la forma del estado, hay que subir `VERSION_GUARDADO` en `src/core/guardado.ts`: los guardados viejos se descartan con aviso en lugar de romper el juego.
 - **Repositorio:** <https://github.com/Evurian/University-Life>, rama `main`. `dist/` está en `.gitignore` (correcto: no se commitea el artefacto).
 - **Node:** el CI usa Node 24 y la máquina de desarrollo tiene 24.17.0. Conviene fijarlo (ver §8).
 

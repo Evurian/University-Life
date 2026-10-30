@@ -1,4 +1,5 @@
 import {
+  cursaba,
   esRutina,
   parcialDeSemana,
   zonaDe,
@@ -17,13 +18,17 @@ import { conSigno, DECISIONES_CORTAS, n1, textoEvento, TIPO_EVENTO, ZONAS } from
 const esNotable = (r: RegistroSemana) =>
   r.perdida !== null || r.crisis !== null || r.notas !== null || r.evento !== null
 
-function Incidencias({ registro }: { registro: RegistroSemana }) {
+function Incidencias({ registro, estado }: { registro: RegistroSemana; estado: Estado }) {
   return (
     <>
       {registro.perdida === 'colapso' && 'Colapsaste por el estrés: semana perdida. '}
       {registro.perdida === 'reposo' &&
         `Reposo forzado: la semana se anuló y el estrés bajó ${BALANCE.crisis.alivioReposo} puntos. `}
       {registro.crisis === 'forzar' && 'Seguiste pese a la crisis. '}
+      {registro.crisis === 'retiro' &&
+        registro.retiro !== null &&
+        `Retiraste ${estado.asignaturas[registro.retiro]?.nombre}: el estrés bajó ${BALANCE.retiro.alivioEstres} puntos y ese curso ya no cuenta. `}
+      {registro.crisis === 'sabatico' && 'Te tomaste un semestre sabático. '}
       {registro.crisis === 'abandono' && 'Abandonaste la carrera. '}
     </>
   )
@@ -65,6 +70,7 @@ function TablaParcial({ registro, estado }: { registro: RegistroSemana; estado: 
       <tbody>
         {registro.notas.map((nota, i) => {
           const detalle = registro.detalle![i]!
+          if (!cursaba(estado.asignaturas[i]!, registro.semana)) return null
           return (
             <tr key={i}>
               <th scope="row">{estado.asignaturas[i]?.nombre}</th>
@@ -95,7 +101,8 @@ export function ResumenSemana({ estado }: { estado: Estado }) {
       <ul>
         {notables.map((registro) => (
           <li key={registro.semana}>
-            <strong>Semana {registro.semana}.</strong> <Incidencias registro={registro} />
+            <strong>Semana {registro.semana}.</strong>{' '}
+            <Incidencias registro={registro} estado={estado} />
             <LineaEvento registro={registro} estado={estado} />
             <TablaParcial registro={registro} estado={estado} />
           </li>
@@ -127,7 +134,7 @@ export function DetalleSemana({ estado, semana, onCerrar }: DetalleProps) {
         </button>
       </h2>
       <p>
-        <Incidencias registro={registro} />
+        <Incidencias registro={registro} estado={estado} />
         Terminaste con estrés {registro.estres} % (zona{' '}
         <span className={`zona ${zona}`}>{ZONAS[zona]}</span>).
       </p>
@@ -138,12 +145,15 @@ export function DetalleSemana({ estado, semana, onCerrar }: DetalleProps) {
       )}
       {jugada && (
         <ul className="decisiones-semana">
-          {jugada.map((d, i) => (
-            <li key={i}>
-              <i className={`punto ${d}`} aria-hidden="true" />
-              <strong>{estado.asignaturas[i]?.nombre}:</strong> {DECISIONES_CORTAS[d]}
-            </li>
-          ))}
+          {jugada.map(
+            (d, i) =>
+              cursaba(estado.asignaturas[i]!, semana) && (
+                <li key={i}>
+                  <i className={`punto ${d}`} aria-hidden="true" />
+                  <strong>{estado.asignaturas[i]?.nombre}:</strong> {DECISIONES_CORTAS[d]}
+                </li>
+              ),
+          )}
         </ul>
       )}
       {jugada && esRutina(estado, jugada) && (

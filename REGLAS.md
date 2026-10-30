@@ -140,7 +140,9 @@ OVR = 5 · promedio_general − 5 · (asignaturas sin regularidad)  (escala 0–
 | # | Regla | Valor | Estado |
 |---|---|---|---|
 | 25 | Disparo y rearme | Se dispara al cruzar 80 hacia arriba; se rearma al bajar de 60 | Cerrada |
-| 26 | Opciones | Forzar, Reposo forzado, Abandono | Cerrada |
+| 26 | Opciones | Forzar, Reposo forzado, Retirar un curso, Semestre sabático, Abandono | Cerrada (Fase 3) |
+| 26a | Retiro de un curso | −15 de estrés; la semana sigue en los demás cursos; una vez por partida y hasta la semana 10; sin beca | A calibrar |
+| 26b | Semestre sabático | Termina la partida con el final Sabático: no se aprueba ni se desaprueba nada | Cerrada (Fase 3) |
 | 27 | Coste de forzar | Cada semana que empieza con estrés ≥ 80 hay 25 % de colapso | A calibrar |
 | 28 | Coste del reposo forzado | −20 de estrés; la semana en curso se anula | Calibrada en Fase 2 |
 | 29 | Crisis en semana de parcial | Los parciales se rinden igual, tras resolver la crisis | Cerrada |
@@ -150,21 +152,23 @@ OVR = 5 · promedio_general − 5 · (asignaturas sin regularidad)  (escala 0–
 - Si una semana perdida o anulada es de parcial, el parcial se rinde igual con las horas acumuladas hasta entonces.
 - **Abandono:** termina la partida con el final Abandono. Requiere confirmación.
 - Mientras la crisis no se rearme, no vuelve a dispararse aunque el estrés siga por encima de 80.
-- El retiro de una asignatura y el semestre sabático quedan fuera del MVP y entran en la Fase 3.
+- **Retiro de un curso:** el jugador elige qué curso deja. El estrés baja 15 y la semana se cierra con lo planeado en los demás cursos; lo que el curso retirado sumó esa semana se pierde. Desde esa semana no se decide, no suma estrés, no rinde parciales ni recibe eventos. En el resultado no cuenta para el promedio, el rendimiento ni los aprobados, y aparece como "Retirado". Solo se puede una vez por partida, hasta la semana 10 (la del Parcial 2), y quien retira un curso no puede optar a la beca.
+- **Semestre sabático:** termina la partida como el abandono, pero con su propio final: el cuatrimestre queda congelado. Requiere confirmación.
+- **Calibración del retiro:** el bot voraz (prueba cada opción con 24 continuaciones y elige la de mejor expediente: +10 por curso aprobado, −5 por suspenso) elige forzar en el 24 % de las crisis, reposo en el 65 % y retiro en el 5.6 % (7 % de las crisis en que está disponible). El alivio de estrés apenas lo cambia: el retiro es una salida para un curso que ya se da por perdido. Falta ver si los jugadores lo usan más.
 
 ## 6. Finales y persistencia
 
 | # | Regla | Valor | Estado |
 |---|---|---|---|
-| 30 | Finales | Beca, Aprobado, Aprobado parcial, Desaprobado, Abandono | Cerrada |
+| 30 | Finales | Beca, Aprobado, Aprobado parcial, Desaprobado, Semestre sabático, Abandono | Cerrada |
 | 31 | Beca | Cursar 4 asignaturas, aprobarlas todas, OVR ≥ 85 (promedio general ≥ 17) y ningún parcial por debajo de 10.5 | A calibrar |
-| 32 | Aprobado | Todas las asignaturas aprobadas | Cerrada |
+| 32 | Aprobado | Todas las asignaturas aprobadas (una retirada no cuenta) | Cerrada |
 | 32a | Aprobado parcial | Al menos una asignatura aprobada, pero no todas | Cerrada |
 | 32b | Desaprobado | Ninguna asignatura aprobada | Cerrada |
-| 33 | Guardado de partida | No | Cerrada |
+| 33 | Guardado de partida | Automático en el navegador tras cada paso; se continúa desde el inicio o al recargar. Un guardado dañado o de otra versión se descarta con aviso | Cerrada (Fase 3) |
 | 34 | Semilla | Visible en la pantalla final; no elegible | Cerrada |
 
-Prioridad al evaluar el final: Abandono, Beca, Aprobado, Aprobado parcial y, en cualquier otro caso, Desaprobado.
+Prioridad al evaluar el final: Abandono o Semestre sabático, Beca, Aprobado, Aprobado parcial y, en cualquier otro caso, Desaprobado.
 
 ## Criterios de balance para la Fase 1
 

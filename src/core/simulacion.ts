@@ -12,9 +12,12 @@ import { EVENTOS, eventoPorId, type EfectoEvento } from '../data/eventos.ts'
 import { siguiente } from './rng.ts'
 
 export type Fase = 'decision' | 'evento' | 'crisis' | 'fin'
-export type OpcionCrisis = 'forzar' | 'reposo' | 'abandono'
+export type OpcionCrisis = 'forzar' | 'reposo' | 'retiro' | 'sabatico' | 'abandono'
 export type SemanaPerdida = 'colapso' | 'reposo'
-export type FinalId = 'beca' | 'aprobado' | 'aprobado_parcial' | 'desaprobado' | 'abandono'
+/** Formas de dejar la partida antes de tiempo. */
+export type Salida = 'abandono' | 'sabatico'
+export type FinalId =
+  'beca' | 'aprobado' | 'aprobado_parcial' | 'desaprobado' | 'sabatico' | 'abandono'
 
 export interface Asignatura {
   nombre: string
@@ -25,6 +28,8 @@ export interface Asignatura {
   ent: number
   /** Una nota por parcial rendido, en orden. */
   notas: number[]
+  /** Semana en la que se retiró el curso; null si se sigue cursando. */
+  retirada: number | null
 }
 
 /** Evento de una semana: cuál salió, a qué curso afecta y qué opción se eligió. */
@@ -49,6 +54,8 @@ export interface RegistroSemana {
   decisiones: DecisionId[] | null
   perdida: SemanaPerdida | null
   crisis: OpcionCrisis | null
+  /** Curso retirado en la crisis de esta semana; null si no hubo retiro. */
+  retiro: number | null
   /** Estrés al cierre de la semana. */
   estres: number
   /** Notas del parcial rendido esta semana, una por asignatura; null si no hubo parcial. */
@@ -83,7 +90,8 @@ export interface Estado {
   estres: number
   fase: Fase
   crisisArmada: boolean
-  abandono: boolean
+  /** Cómo se dejó la partida antes de tiempo; null si se juega hasta el final. */
+  salida: Salida | null
   /** Nivel de dificultad; null juega sin eventos (pruebas y simulación base). */
   dificultad: DificultadId | null
   /** Evento de la semana en curso, resuelto o por resolver. */
@@ -103,6 +111,8 @@ export interface ResumenAsignatura {
   final: number
   regular: boolean
   aprobada: boolean
+  /** Retirada: no cuenta para el promedio, el rendimiento ni los aprobados. */
+  retirada: boolean
 }
 
 export interface Resultado {
@@ -136,7 +146,29 @@ export function entregasRestantes(semana: number): number {
 
 /** Rutina: la misma decisión en todas las asignaturas. Alivia estrés, pero se estudia peor. */
 export function esRutina(e: Estado, decisiones: DecisionId[]): boolean {
-  return decisiones.length === e.asignaturas.length && decisiones.every((d) => d === decisiones[0])
+  if (decisiones.length !== e.asignaturas.length) return false
+  const activas = decisiones.filter((_, i) => e.asignaturas[i]!.retirada === null)
+  return activas.length > 1 && activas.every((d) => d === activas[0])
+}
+
+/** Si el curso se cursaba en esa semana (un curso retirado deja de contar la semana del retiro). */
+export function cursaba(a: Asignatura, semana: number): boolean {
+  return a.retirada === null || semana < a.retirada
+}
+
+/** Índices de los cursos que se siguen cursando. */
+export function cursosActivos(e: Estado): number[] {
+  return e.asignaturas.flatMap((a, i) => (a.retirada === null ? [i] : []))
+}
+
+/** Si en esta crisis se puede retirar un curso. */
+export function puedeRetirar(e: Estado): boolean {
+  const retiradas = e.asignaturas.filter((a) => a.retirada !== null).length
+  return (
+    e.semana <= BALANCE.retiro.ultimaSemana &&
+    retiradas < BALANCE.retiro.maxPorPartida &&
+    cursosActivos(e).length > 1
+  )
 }
 
 export function efectoDecision(e: Estado, decision: DecisionId, rutina = false): Efecto {
@@ -152,10 +184,20 @@ export function efectoDecision(e: Estado, decision: DecisionId, rutina = false):
   }
 }
 
-/** Estrés con el que quedaría el alumno tras aplicar las decisiones de la semana. */
-export function estresPrevisto(e: Estado, decisiones: DecisionId[]): number {
-  const delta = decisiones.reduce((suma, d) => suma + BALANCE.decisiones[d].estres, 0)
-  const alivio = esRutina(e, decisiones) ? BALANCE.rutina.alivioEstres : 0
+/**
+ * Estrés con el que quedaría el alumno tras aplicar las decisiones de la semana, una por curso
+ * en su posición; null en un curso aún sin decidir.
+ */
+export function estresPrevisto(e: Estado, decisiones: readonly (DecisionId | null)[]): number {
+  const delta = decisiones.reduce(
+    (suma, d, i) =>
+      d !== null && e.asignaturas[i]?.retirada === null
+        ? suma + BALANCE.decisiones[d].estres
+        : suma,
+    0,
+  )
+  const completas = decisiones.filter((d): d is DecisionId => d !== null)
+  const alivio = esRutina(e, completas) ? BALANCE.rutina.alivioEstres : 0
   return clamp(
     e.estres + delta - alivio - BALANCE.recuperacionPasiva,
     BALANCE.estresMin,
@@ -232,18 +274,27 @@ export function crearPartida(
     estres: BALANCE.estresInicial,
     fase: 'decision',
     crisisArmada: true,
-    abandono: false,
+    salida: null,
     dificultad,
     evento: null,
     modificadores: SIN_MODIFICADORES,
-    asignaturas: cursadas.map((datos) => ({ ...datos, horTramo: 0, ent: 0, notas: [] })),
+    asignaturas: cursadas.map((datos) => ({
+      ...datos,
+      horTramo: 0,
+      ent: 0,
+      notas: [],
+      retirada: null,
+    })),
     decisionesEnCurso: null,
     asignaturasPrevias: null,
     historial: [],
   }
 }
 
-/** Aplica una decisión por asignatura. Fuera de la fase de decisión no hace nada. */
+/**
+ * Aplica una decisión por asignatura. Las de un curso retirado se ignoran.
+ * Fuera de la fase de decisión no hace nada.
+ */
 export function aplicarDecisiones(e: Estado, decisiones: DecisionId[]): Estado {
   if (e.fase !== 'decision') return e
   if (decisiones.length !== e.asignaturas.length) {
@@ -252,6 +303,7 @@ export function aplicarDecisiones(e: Estado, decisiones: DecisionId[]): Estado {
 
   const rutina = esRutina(e, decisiones)
   const asignaturas = e.asignaturas.map((a, i) => {
+    if (a.retirada !== null) return a
     const efecto = efectoDecision(e, decisiones[i]!, rutina)
     return { ...a, horTramo: a.horTramo + efecto.hor, ent: a.ent + efecto.ent }
   })
@@ -264,16 +316,20 @@ export function aplicarDecisiones(e: Estado, decisiones: DecisionId[]): Estado {
   return cerrarSemana(rearmar(aplicado), null, null)
 }
 
-/** Resuelve la crisis abierta. Fuera de la fase de crisis no hace nada. */
-export function resolverCrisis(e: Estado, opcion: OpcionCrisis): Estado {
+/**
+ * Resuelve la crisis abierta. `curso` es el que se retira, solo con la opción de retiro.
+ * Fuera de la fase de crisis no hace nada.
+ */
+export function resolverCrisis(e: Estado, opcion: OpcionCrisis, curso?: number): Estado {
   if (e.fase !== 'crisis') return e
 
-  if (opcion === 'abandono') {
+  if (opcion === 'abandono' || opcion === 'sabatico') {
     const registro: RegistroSemana = {
       semana: e.semana,
       decisiones: e.decisionesEnCurso,
       perdida: null,
       crisis: opcion,
+      retiro: null,
       estres: e.estres,
       notas: null,
       detalle: null,
@@ -282,7 +338,7 @@ export function resolverCrisis(e: Estado, opcion: OpcionCrisis): Estado {
     return {
       ...e,
       fase: 'fin',
-      abandono: true,
+      salida: opcion,
       decisionesEnCurso: null,
       asignaturasPrevias: null,
       historial: [...e.historial, registro],
@@ -298,6 +354,23 @@ export function resolverCrisis(e: Estado, opcion: OpcionCrisis): Estado {
     // El reposo anula la semana en curso: se pierden las HOR y entregas recién sumadas.
     const anulada = { ...e, estres, asignaturas: e.asignaturasPrevias! }
     return cerrarSemana(rearmar(anulada), 'reposo', opcion)
+  }
+
+  if (opcion === 'retiro') {
+    if (!puedeRetirar(e)) throw new Error('En esta crisis no se puede retirar un curso')
+    if (curso === undefined || e.asignaturas[curso]?.retirada !== null) {
+      throw new Error('Hay que elegir un curso que se siga cursando')
+    }
+    // La semana sigue como se planeó en los demás cursos; el retirado deja de contar desde ya.
+    const estres = clamp(
+      e.estres - BALANCE.retiro.alivioEstres,
+      BALANCE.estresMin,
+      BALANCE.estresMax,
+    )
+    const asignaturas = e.asignaturas.map((a, i) =>
+      i === curso ? { ...e.asignaturasPrevias![i]!, retirada: e.semana } : a,
+    )
+    return cerrarSemana(rearmar({ ...e, estres, asignaturas }), null, opcion, curso)
   }
   return cerrarSemana(e, null, opcion)
 }
@@ -356,7 +429,7 @@ export function resolverEvento(e: Estado, opcion: number): Estado {
 }
 
 export function resultado(e: Estado): Resultado {
-  const asignaturas = e.asignaturas.map((a): ResumenAsignatura => {
+  const todas = e.asignaturas.map((a): ResumenAsignatura => {
     const promedio = BALANCE.pesosParciales.reduce(
       (suma, peso, i) => suma + peso * (a.notas[i] ?? 0),
       0,
@@ -368,9 +441,12 @@ export function resultado(e: Estado): Resultado {
       promedio,
       final,
       regular,
-      aprobada: regular && final >= BALANCE.finalAprobatorio,
+      aprobada: a.retirada === null && regular && final >= BALANCE.finalAprobatorio,
+      retirada: a.retirada !== null,
     }
   })
+  // Lo que se calcula a partir de aquí cuenta solo los cursos que se terminaron de cursar.
+  const asignaturas = todas.filter((a) => !a.retirada)
 
   const promedioGeneral = asignaturas.reduce((s, a) => s + a.promedio, 0) / asignaturas.length
   const sinRegularidad = asignaturas.filter((a) => !a.regular).length
@@ -382,21 +458,24 @@ export function resultado(e: Estado): Resultado {
   )
 
   const aprobadas = asignaturas.filter((a) => a.aprobada).length
-  const todas = aprobadas === asignaturas.length
+  const todasAprobadas = aprobadas === asignaturas.length
   const sinParcialBajo = e.asignaturas.every((a) =>
     a.notas.every((nota) => nota >= BALANCE.beca.parcialMin),
   )
+  // La beca exige la carga completa: quien retira un curso no puede optar a ella.
+  const sinRetiro = todas.every((a) => !a.retirada)
   const ovrBeca = BALANCE.beca.ovrMinPorCursos[asignaturas.length]
-  const beca = todas && ovrBeca !== undefined && ovr >= ovrBeca && sinParcialBajo
+  const beca =
+    todasAprobadas && sinRetiro && ovrBeca !== undefined && ovr >= ovrBeca && sinParcialBajo
 
   let final: FinalId
-  if (e.abandono) final = 'abandono'
+  if (e.salida) final = e.salida
   else if (beca) final = 'beca'
-  else if (todas) final = 'aprobado'
+  else if (todasAprobadas) final = 'aprobado'
   else if (aprobadas > 0) final = 'aprobado_parcial'
   else final = 'desaprobado'
 
-  return { asignaturas, promedioGeneral, ovr, final }
+  return { asignaturas: todas, promedioGeneral, ovr, final }
 }
 
 function rearmar(e: Estado): Estado {
@@ -408,12 +487,13 @@ function cerrarSemana(
   inicial: Estado,
   perdida: SemanaPerdida | null,
   crisis: OpcionCrisis | null,
+  retiro: number | null = null,
 ): Estado {
-  let e = registrar(inicial, inicial.decisionesEnCurso, perdida, crisis)
+  let e = registrar(inicial, inicial.decisionesEnCurso, perdida, crisis, retiro)
   while (e.fase !== 'fin') {
     const [colapso, siguienteEstado] = colapsoAlEmpezar(e)
     if (!colapso) break
-    e = registrar(siguienteEstado, null, 'colapso', null)
+    e = registrar(siguienteEstado, null, 'colapso', null, null)
   }
   return e.fase === 'fin' ? e : sortearEvento(e)
 }
@@ -447,7 +527,8 @@ function sortearEvento(e: Estado): Estado {
   // El catálogo tiene más eventos de cada tipo que el máximo por partida; si faltaran, no hay evento.
   if (!elegido) return { ...e, rng }
   ;[tirada, rng] = siguiente(rng)
-  const curso = Math.floor(tirada * e.asignaturas.length)
+  const activos = cursosActivos(e)
+  const curso = activos[Math.floor(tirada * activos.length)]!
   return { ...e, rng, fase: 'evento', evento: { id: elegido.id, curso, elegida: null } }
 }
 
@@ -464,6 +545,7 @@ function registrar(
   decisiones: DecisionId[] | null,
   perdida: SemanaPerdida | null,
   crisis: OpcionCrisis | null,
+  retiro: number | null,
 ): Estado {
   const indice = parcialDeSemana(e.semana)
   let { rng, asignaturas } = e
@@ -476,6 +558,12 @@ function registrar(
     notas = []
     detalle = []
     asignaturas = asignaturas.map((a) => {
+      // Un curso retirado ya no rinde parciales; su sitio en la lista se marca como no rendido.
+      if (a.retirada !== null) {
+        notas!.push(BALANCE.notaParcialSinRegularidad)
+        detalle!.push({ hor: a.horTramo, bloqueo: false, rendido: false })
+        return a
+      }
       let nota: number = BALANCE.notaParcialSinRegularidad
       let bloqueo = false
       const rendido = !esUltimo || a.ent >= BALANCE.entregasRegularidad
@@ -500,6 +588,7 @@ function registrar(
     decisiones,
     perdida,
     crisis,
+    retiro,
     estres: e.estres,
     notas,
     detalle,

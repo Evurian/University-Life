@@ -51,12 +51,20 @@ export function PantallaFinal({ estado }: { estado: Estado }) {
                 {BALANCE.semanasParcial.map((_, p) => (
                   <td key={p}>{datos.notas[p] === undefined ? '—' : n1(datos.notas[p])}</td>
                 ))}
-                <td>{n1(a.promedio)}</td>
-                <td>{a.final}</td>
+                <td>{a.retirada ? '—' : n1(a.promedio)}</td>
+                <td>{a.retirada ? '—' : a.final}</td>
                 <td>
                   {datos.ent} / {BALANCE.entregasRegularidad}
                 </td>
-                <td>{a.aprobada ? 'Aprobado' : a.regular ? 'Desaprobado' : 'Faltaron trabajos'}</td>
+                <td>
+                  {a.retirada
+                    ? `Retirado en la semana ${datos.retirada}`
+                    : a.aprobada
+                      ? 'Aprobado'
+                      : a.regular
+                        ? 'Desaprobado'
+                        : 'Faltaron trabajos'}
+                </td>
               </tr>
             )
           })}

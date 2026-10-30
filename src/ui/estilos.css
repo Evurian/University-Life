@@ -1346,7 +1346,8 @@ thead th {
   inset: 0;
   z-index: 10;
   display: grid;
-  place-items: center;
+  /* safe: si el modal es más alto que la pantalla, empieza arriba y se desplaza sin cortarse. */
+  place-items: safe center;
   padding: var(--espacio);
   overflow-y: auto;
   background: var(--velo);
@@ -1368,7 +1369,7 @@ thead th {
   margin: 0 0 var(--espacio);
   padding: 0;
   display: grid;
-  gap: var(--espacio);
+  gap: 12px;
 }
 
 .opciones-crisis p {
@@ -1539,4 +1540,28 @@ button.opcion-evento:hover:not(:disabled) {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Guardado de partida */
+
+button.pausar {
+  margin-top: var(--espacio-s);
+  font-size: var(--t-s);
+  color: var(--tenue);
+}
+
+.inicio .continuar {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-s);
+  border: 2px solid var(--acento);
+}
+
+.inicio .continuar h2,
+.inicio .continuar p {
+  margin: 0;
+}
+
+.inicio .continuar small {
+  color: var(--tenue);
 }

@@ -278,6 +278,7 @@ describe('beca según el número de cursos', () => {
     horTramo: 0,
     ent: 9,
     notas: [nota, nota, nota],
+    retirada: null,
   })
   const final = (cursos: number, nota: number) =>
     resultado({

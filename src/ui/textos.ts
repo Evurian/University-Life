@@ -33,7 +33,7 @@ export const INTENCION: Record<DecisionId, string> = {
 export const FINALES: Record<FinalId, { titulo: string; texto: string }> = {
   beca: {
     titulo: 'Beca',
-    texto: 'Aprobaste los cuatro cursos con un rendimiento sobresaliente.',
+    texto: 'Aprobaste todos tus cursos con un rendimiento sobresaliente.',
   },
   aprobado: {
     titulo: 'Aprobado',
@@ -47,6 +47,11 @@ export const FINALES: Record<FinalId, { titulo: string; texto: string }> = {
     titulo: 'Desaprobado',
     texto: 'No aprobaste ningún curso este cuatrimestre.',
   },
+  sabatico: {
+    titulo: 'Semestre sabático',
+    texto:
+      'Pausaste la carrera para recuperarte. Este cuatrimestre queda congelado: no apruebas ni desapruebas nada y lo retomarás más adelante.',
+  },
   abandono: {
     titulo: 'Abandono',
     texto: 'Dejaste la carrera en medio de una crisis.',
@@ -54,6 +59,7 @@ export const FINALES: Record<FinalId, { titulo: string; texto: string }> = {
 }
 
 const { probColapso, alivioReposo, umbralDisparo } = BALANCE.crisis
+const { alivioEstres: alivioRetiro, ultimaSemana: ultimaSemanaRetiro } = BALANCE.retiro
 
 export const CRISIS: Record<OpcionCrisis, { titulo: string; texto: string }> = {
   forzar: {
@@ -63,6 +69,15 @@ export const CRISIS: Record<OpcionCrisis, { titulo: string; texto: string }> = {
   reposo: {
     titulo: 'Reposo forzado',
     texto: `El estrés baja ${alivioReposo} puntos, pero esta semana se anula: pierdes las horas y los trabajos que acabas de planear.`,
+  },
+  retiro: {
+    titulo: 'Retirar un curso',
+    texto: `Dejas un curso para siempre: el estrés baja ${alivioRetiro} puntos y la semana sigue como la planeaste en los demás. El curso ya no cuenta para la nota y pierdes la opción a la beca. Una sola vez, hasta la semana ${ultimaSemanaRetiro}.`,
+  },
+  sabatico: {
+    titulo: 'Semestre sabático',
+    texto:
+      'Pausas la carrera para recuperarte. La partida termina ahora, pero el cuatrimestre queda congelado: no apruebas ni desapruebas nada. No se puede deshacer.',
   },
   abandono: {
     titulo: 'Abandonar la carrera',
@@ -93,3 +108,10 @@ export const textoEvento = (texto: string, curso: string) => texto.replaceAll('{
 
 export const n1 = (valor: number) => valor.toFixed(1)
 export const conSigno = (valor: number) => (valor > 0 ? `+${valor}` : `${valor}`.replace('-', '−'))
+
+export const GUARDADO = {
+  titulo: 'Tienes una partida a medias',
+  reemplazo: 'La partida se guarda sola en cada paso. Empezar una nueva reemplaza la guardada.',
+  descartado:
+    'No se pudo recuperar la partida guardada (estaba dañada o es de una versión anterior del juego). Empieza una nueva.',
+}

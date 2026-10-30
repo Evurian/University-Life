@@ -11,6 +11,7 @@ import {
   notaParcial,
   promedioProvisional,
   provocaCrisis,
+  puedeRetirar,
   regularidadDe,
   parcialDeSemana,
   redondearPromedio,
@@ -47,6 +48,7 @@ const asignatura = (notas: number[], ent = 9): Asignatura => ({
   horTramo: 0,
   ent,
   notas,
+  retirada: null,
 })
 
 const conAsignaturas = (asignaturas: Asignatura[], cambios: Partial<Estado> = {}): Estado => ({
@@ -279,9 +281,82 @@ describe('crisis', () => {
   it('el abandono termina la partida', () => {
     const crisis = aplicarDecisiones(alBorde(), todas('balanceada', alBorde()))
     const e = resolverCrisis(crisis, 'abandono')
-    expect(e).toMatchObject({ fase: 'fin', abandono: true })
+    expect(e).toMatchObject({ fase: 'fin', salida: 'abandono' })
     expect(e.historial[0]).toMatchObject({ crisis: 'abandono', notas: null })
     expect(resultado(e).final).toBe('abandono')
+  })
+
+  it('el sabático termina la partida con su propio final', () => {
+    const crisis = aplicarDecisiones(alBorde(), todas('balanceada', alBorde()))
+    const e = resolverCrisis(crisis, 'sabatico')
+    expect(e).toMatchObject({ fase: 'fin', salida: 'sabatico' })
+    expect(e.historial[0]).toMatchObject({ crisis: 'sabatico', notas: null })
+    expect(resultado(e).final).toBe('sabatico')
+  })
+})
+
+describe('retiro de un curso', () => {
+  const alBorde = (cambios: Partial<Estado> = {}) => nueva(1, { estres: 79, ...cambios })
+  const enCrisis = (cambios: Partial<Estado> = {}) =>
+    aplicarDecisiones(alBorde(cambios), todas('intensivo', alBorde(cambios)))
+
+  it('baja el estrés, sigue la semana en los demás cursos y el retirado no suma nada', () => {
+    const crisis = enCrisis()
+    const e = resolverCrisis(crisis, 'retiro', 1)
+    expect(e.estres).toBe(crisis.estres - BALANCE.retiro.alivioEstres)
+    expect(e.semana).toBe(2)
+    expect(e.asignaturas[1]).toMatchObject({ retirada: 1, horTramo: 0, ent: 0 })
+    expect(e.asignaturas[0]!.horTramo).toBe(crisis.asignaturas[0]!.horTramo)
+    expect(e.asignaturas[0]!.horTramo).toBeGreaterThan(0)
+    expect(e.historial[0]).toMatchObject({ crisis: 'retiro', retiro: 1, perdida: null })
+  })
+
+  it('un curso retirado no suma estrés, horas ni trabajos, y no cuenta para la rutina', () => {
+    let e = resolverCrisis(enCrisis(), 'retiro', 0)
+    e = { ...e, estres: 30 }
+    const mezcla: DecisionId[] = ['intensivo', 'salud', 'salud', 'salud']
+    // El intensivo del curso retirado no cuenta: el resto es rutina de descanso.
+    expect(esRutina(e, mezcla)).toBe(true)
+    const tresDescansos = 3 * BALANCE.decisiones.salud.estres
+    expect(estresPrevisto(e, mezcla)).toBe(
+      Math.max(0, 30 + tresDescansos - BALANCE.rutina.alivioEstres - BALANCE.recuperacionPasiva),
+    )
+    const despues = aplicarDecisiones(e, todas('balanceada', e))
+    expect(despues.asignaturas[0]).toStrictEqual(e.asignaturas[0])
+  })
+
+  it('el curso retirado no rinde parciales y no recibe eventos', () => {
+    let e = resolverCrisis(enCrisis(), 'retiro', 2)
+    e = jugar({ ...e, estres: 20 }, 'balanceada')
+    expect(e.asignaturas[2]!.notas).toEqual([])
+    expect(e.asignaturas[0]!.notas).toHaveLength(BALANCE.semanasParcial.length)
+    for (const r of e.historial) expect(r.evento?.curso).not.toBe(2)
+  })
+
+  it('solo una vez por partida, hasta la semana del Parcial 2 y con más de un curso', () => {
+    expect(puedeRetirar(enCrisis())).toBe(true)
+    const tarde = enCrisis({ semana: BALANCE.retiro.ultimaSemana + 1 })
+    expect(puedeRetirar(tarde)).toBe(false)
+    expect(() => resolverCrisis(tarde, 'retiro', 0)).toThrow()
+
+    const yaRetirado = resolverCrisis(enCrisis(), 'retiro', 0)
+    const otraCrisis = aplicarDecisiones(
+      { ...yaRetirado, estres: 79, crisisArmada: true },
+      todas('intensivo', yaRetirado),
+    )
+    expect(otraCrisis.fase).toBe('crisis')
+    expect(puedeRetirar(otraCrisis)).toBe(false)
+    expect(() => resolverCrisis(enCrisis(), 'retiro')).toThrow()
+  })
+
+  it('el curso retirado no cuenta para el promedio ni los aprobados, y quita la beca', () => {
+    const retirada = { ...asignatura([0, 0, 0], 0), retirada: 3 }
+    const r = resultado(
+      conAsignaturas([0, 1, 2].map(() => asignatura([20, 20, 20])).concat(retirada)),
+    )
+    expect(r.promedioGeneral).toBe(20)
+    expect(r.asignaturas[3]).toMatchObject({ retirada: true, aprobada: false })
+    expect(r.final).toBe('aprobado')
   })
 
   it('empezar la semana con estrés ≥ 80 provoca colapso una parte de las veces', () => {
@@ -384,7 +459,7 @@ describe('resultado', () => {
 
   it('el abandono tiene prioridad sobre cualquier otro final', () => {
     const cuatro = [0, 1, 2, 3].map(() => asignatura([20, 20, 20]))
-    expect(resultado(conAsignaturas(cuatro, { abandono: true })).final).toBe('abandono')
+    expect(resultado(conAsignaturas(cuatro, { salida: 'abandono' })).final).toBe('abandono')
   })
 })
 

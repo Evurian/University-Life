@@ -7,10 +7,12 @@
 import {
   aplicarDecisiones,
   crearPartida,
+  cursosActivos,
   efectoDeOpcion,
   entregasRestantes,
   esRutina,
   parcialDeSemana,
+  puedeRetirar,
   resolverCrisis,
   resolverEvento,
   resultado,
@@ -43,7 +45,14 @@ for (const ajuste of ajustes) {
 
 const CURSADAS = BALANCE.asignaturas
 const DECISIONES = Object.keys(BALANCE.decisiones) as DecisionId[]
-const FINALES: FinalId[] = ['beca', 'aprobado', 'aprobado_parcial', 'desaprobado', 'abandono']
+const FINALES: FinalId[] = [
+  'beca',
+  'aprobado',
+  'aprobado_parcial',
+  'desaprobado',
+  'sabatico',
+  'abandono',
+]
 
 const unBoton = (decision: DecisionId, opcion: OpcionCrisis): Estrategia => ({
   nombre: `solo ${decision} (${opcion})`,
@@ -200,6 +209,7 @@ const filas = ESTRATEGIAS.map((estrategia) => {
     aprobado: 0,
     aprobado_parcial: 0,
     desaprobado: 0,
+    sabatico: 0,
     abandono: 0,
   }
   let ovr = 0
@@ -299,6 +309,138 @@ for (const cursos of [3, 4]) {
   criterios.push([
     `Con ${cursos} cursos, el rendimiento baja de Relajado a Exigente (${relajado!.toFixed(1)} > ${normal!.toFixed(1)} > ${exigente!.toFixed(1)})`,
     relajado! > normal! && normal! > exigente!,
+  ])
+}
+
+// Crisis: un bot voraz prueba cada opción con varias continuaciones y se queda con la que deja
+// mejor expediente. Si una opción fuera siempre la mejor, la crisis no sería un dilema (Fase 3).
+interface Eleccion {
+  opcion: OpcionCrisis
+  curso?: number
+}
+
+/** Expediente: cada curso aprobado suma, cada suspenso resta; retirar o el sabático no restan. */
+function expediente(e: Estado): number {
+  if (e.salida === 'sabatico') return 0
+  if (e.salida === 'abandono') return -5 * e.asignaturas.length
+  const r = resultado(e)
+  const cursos = r.asignaturas.reduce(
+    (suma, a) => suma + (a.retirada ? 0 : a.aprobada ? 10 : -5),
+    0,
+  )
+  return cursos + (r.final === 'beca' ? 15 : 0)
+}
+
+const continuacion = ESTRATEGIAS.find((est) => est.nombre === 'adaptativa variada (zona verde)')!
+const eventoVoraz = (e: Estado) => (valorOpcion(e, 0) >= valorOpcion(e, 1) ? 0 : 1)
+
+/** Juega hasta el final con la estrategia de continuación; sus crisis se resuelven con reposo. */
+function terminar(e: Estado): Estado {
+  while (e.fase !== 'fin') {
+    if (e.fase === 'crisis') e = resolverCrisis(e, 'reposo')
+    else if (e.fase === 'evento') e = resolverEvento(e, eventoVoraz(e))
+    else
+      e = aplicarDecisiones(
+        e,
+        continuacion.decidir(e, () => 0.5),
+      )
+  }
+  return e
+}
+
+function eleccionesDe(e: Estado): Eleccion[] {
+  const base: Eleccion[] = [
+    { opcion: 'forzar' },
+    { opcion: 'reposo' },
+    { opcion: 'sabatico' },
+    { opcion: 'abandono' },
+  ]
+  if (!puedeRetirar(e)) return base
+  return [...base, ...cursosActivos(e).map((curso) => ({ opcion: 'retiro' as const, curso }))]
+}
+
+const CONTINUACIONES = 24
+function voraz(e: Estado): Eleccion {
+  let mejor: Eleccion = { opcion: 'reposo' }
+  let mejorValor = -Infinity
+  for (const eleccion of eleccionesDe(e)) {
+    let suma = 0
+    // Mismas semillas para todas las opciones: se comparan en igualdad de suerte.
+    for (let k = 1; k <= CONTINUACIONES; k++) {
+      const desde = { ...e, rng: (e.rng ^ Math.imul(k, 0x9e3779b1)) | 0 }
+      suma += expediente(terminar(resolverCrisis(desde, eleccion.opcion, eleccion.curso)))
+    }
+    if (suma > mejorValor) {
+      mejorValor = suma
+      mejor = eleccion
+    }
+  }
+  return mejor
+}
+
+const OPCIONES_CRISIS: OpcionCrisis[] = ['forzar', 'reposo', 'retiro', 'sabatico', 'abandono']
+const contador = () =>
+  Object.fromEntries(OPCIONES_CRISIS.map((o) => [o, 0])) as Record<OpcionCrisis, number>
+const partidasCrisis = Math.min(partidas, 400)
+const tablaCrisis: Record<string, Record<string, string>> = {}
+const totalCrisis = contador()
+let crisisVistas = 0
+let conRetiro = 0
+let retiros = 0
+const conCrisis = [
+  aleatoria,
+  alLimite,
+  ...ESTRATEGIAS.filter((x) => x.nombre === 'adaptativa (zona amarilla)'),
+]
+for (const estrategia of conCrisis) {
+  const cuenta = contador()
+  let vistas = 0
+  for (let semilla = 1; semilla <= partidasCrisis; semilla++) {
+    let rng = semilla ^ 0x5bd1e995
+    const azar = () => {
+      let valor: number
+      ;[valor, rng] = siguiente(rng)
+      return valor
+    }
+    let e = crearPartida(semilla, CURSADAS, BALANCE.dificultadPorDefecto)
+    while (e.fase !== 'fin') {
+      if (e.fase === 'crisis') {
+        const eleccion = voraz(e)
+        if (puedeRetirar(e)) {
+          conRetiro++
+          if (eleccion.opcion === 'retiro') retiros++
+        }
+        cuenta[eleccion.opcion]++
+        vistas++
+        e = resolverCrisis(e, eleccion.opcion, eleccion.curso)
+      } else if (e.fase === 'evento') {
+        e = resolverEvento(e, eventoVoraz(e))
+      } else {
+        e = aplicarDecisiones(e, estrategia.decidir(e, azar))
+      }
+    }
+  }
+  for (const o of OPCIONES_CRISIS) totalCrisis[o] += cuenta[o]
+  crisisVistas += vistas
+  tablaCrisis[estrategia.nombre] = {
+    crisis: String(vistas),
+    ...Object.fromEntries(
+      OPCIONES_CRISIS.map((o) => [o, `${((100 * cuenta[o]) / Math.max(1, vistas)).toFixed(1)}%`]),
+    ),
+  }
+}
+console.log(
+  `\nCrisis resueltas por el bot voraz (${partidasCrisis} partidas por estrategia, ${CURSADAS.length} cursos, ${BALANCE.dificultadPorDefecto})`,
+)
+console.table(tablaCrisis)
+console.log(
+  `Retiro disponible en ${conRetiro} crisis; el bot lo eligió en ${((100 * retiros) / Math.max(1, conRetiro)).toFixed(1)} % de ellas`,
+)
+for (const o of ['forzar', 'reposo', 'retiro'] as const) {
+  const parte = totalCrisis[o] / Math.max(1, crisisVistas)
+  criterios.push([
+    `El bot voraz elige «${o}» en al menos el 15 % de las crisis (${(100 * parte).toFixed(1)} %)`,
+    parte >= 0.15,
   ])
 }
 

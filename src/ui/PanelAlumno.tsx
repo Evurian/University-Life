@@ -6,7 +6,9 @@ import { n1 } from './textos.ts'
 import { Valor } from './Valor.tsx'
 
 export function PanelAlumno({ estado }: { estado: Estado }) {
+  // Un curso retirado ya no cuenta para el rendimiento.
   const promedios = estado.asignaturas
+    .filter((a) => a.retirada === null)
     .map(promedioProvisional)
     .filter((p): p is number => p !== null)
   const general = promedios.length ? promedios.reduce((a, b) => a + b, 0) / promedios.length : null

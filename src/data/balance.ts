@@ -115,6 +115,14 @@ export const BALANCE = {
     alivioReposo: 20,
   },
 
+  // Retiro de un curso en una crisis (26a)
+  retiro: {
+    alivioEstres: 15,
+    /** Última semana en la que se puede retirar un curso: la del Parcial 2. */
+    ultimaSemana: 10,
+    maxPorPartida: 1,
+  },
+
   // Beca (31, 38): con más cursos se exige menos rendimiento
   beca: {
     ovrMinPorCursos: { 3: 85, 4: 84 } as Record<number, number>,
