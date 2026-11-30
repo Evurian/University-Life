@@ -234,7 +234,7 @@ Todos los valores de la tabla están a calibrar.
 | 42 | Semanas sin evento | La semana 1; y en semana de parcial no salen eventos malos | Cerrada |
 | 43 | Crisis | Un evento no puede provocar una crisis por sí solo: el estrés que suma se detiene en 79 | Cerrada |
 | 44 | Semilla | El sorteo usa el generador de la partida: misma semilla y mismas decisiones dan los mismos eventos | Cerrada |
-| 45 | Catálogo | 20 eventos: 10 buenos y 10 malos | Cerrada |
+| 45 | Catálogo | 40 eventos: 20 buenos y 20 malos. Se valida con un esquema al arrancar y en CI | Cerrada (Fase 4) |
 | 45a | Curso afectado | Si el evento menciona un curso, se sortea cuál al aparecer; el jugador no lo elige | Cerrada |
 | 45b | Semana perdida | Una semana perdida por colapso no trae evento | Cerrada |
 

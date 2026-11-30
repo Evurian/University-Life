@@ -1111,6 +1111,12 @@ small.alerta {
   color: var(--verde-texto);
 }
 
+/* Marca que las horas ya incluyen el recorte de la rutina */
+.efectos .rutina {
+  color: var(--amarilla-texto);
+  background: var(--aviso-fondo);
+}
+
 .card-decision.elegida .efectos span {
   background: var(--panel);
 }
@@ -1564,4 +1570,16 @@ button.pausar {
 
 .inicio .continuar small {
   color: var(--tenue);
+}
+
+/* Registro de partidas */
+
+.exportar-registro {
+  margin-top: var(--espacio);
+  font-size: var(--t-s);
+  color: var(--tenue);
+}
+
+.exportar-registro button {
+  margin-right: var(--espacio-s);
 }

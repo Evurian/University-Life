@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 coverage
+
+# Impeccable: ajustes locales de cada desarrollador
+.impeccable/config.local.json
+.impeccable/hook.cache.json

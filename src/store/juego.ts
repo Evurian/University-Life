@@ -10,6 +10,7 @@ import {
 } from '../core/simulacion.ts'
 import { BALANCE, type DecisionId, type DificultadId } from '../data/balance.ts'
 import { borrarGuardado, escribirGuardado, leerGuardado } from './guardado.ts'
+import { anotarPartida } from './registro.ts'
 
 export const NOMBRES_ASIGNATURAS = BALANCE.asignaturas.map((a) => a.nombre)
 
@@ -49,6 +50,8 @@ export const useJuego = create<Juego>((set, get) => {
   /** Cada estado nuevo se guarda en cuanto existe: recargar nunca pierde una decisión. */
   const fijar = (estado: Estado, extra: Partial<Juego> = {}) => {
     escribirGuardado(estado)
+    // La partida se anota una sola vez: en el paso que la termina.
+    if (estado.fase === 'fin' && get().estado?.fase !== 'fin') anotarPartida(estado)
     set({ estado, guardada: estado, guardadoDescartado: false, ...extra })
   }
   const avanzar = (paso: (e: Estado) => Estado) => {

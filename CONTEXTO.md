@@ -115,9 +115,9 @@ REGLAS.md               Especificación de las reglas
 | 0 | Reglas del MVP y configuración del proyecto | Cerrada |
 | 1 | Núcleo de simulación, tests y bot de balance | Cerrada |
 | 2 | Interfaz jugable y pruebas con jugadores | Cerrada |
-| 2.5 | Sistema visual (propuesta, sin aprobar) | Por decidir |
-| 3 | Sistemas completos | Pendiente |
-| 4 | Contenido y balance | Pendiente |
+| 2.5 | Sistema visual | Cerrada |
+| 3 | Sistemas completos: dificultad, eventos, guardado, retiro y sabático | Cerrada |
+| 4 | Contenido y balance | En curso |
 | 5 | Acabado | Pendiente |
 | 6 | Lanzamiento | Pendiente |
 
@@ -132,6 +132,7 @@ REGLAS.md               Especificación de las reglas
 
 ## Dudas abiertas
 
+- **En las pruebas de la Fase 3 casi siempre se fuerza la crisis y el retiro no se considera,** aunque el bot prefiere el reposo (65 % de las crisis). El registro de partidas de la Fase 4 lo medirá.
 - **La beca puede ser demasiado difícil.** El mejor bot la alcanza en el 4.5 % de las partidas; no hay dato de jugadores reales.
 - **El premio de la rutina es muy sensible.** Con −3 de estrés en lugar de −2, el atajo se convierte en la mejor estrategia.
 - **Los trabajos estrechan las decisiones.** Hacen falta 9 de 12 y solo una opción los da, así que muchas semanas quedan casi decididas.

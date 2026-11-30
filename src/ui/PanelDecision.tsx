@@ -119,6 +119,8 @@ interface CursoProps {
   previsto: number
   bloqueado: boolean
   grande?: boolean
+  /** Si elegir esa acción en este curso dejaría la semana en rutina. */
+  rutinaSi(decision: DecisionId): boolean
   onElegir(decision: DecisionId): void
 }
 
@@ -131,6 +133,7 @@ function Curso({
   previsto,
   bloqueado,
   grande,
+  rutinaSi,
   onElegir,
 }: CursoProps) {
   return (
@@ -153,7 +156,8 @@ function Curso({
           <CardDecision
             key={d}
             decision={d}
-            efecto={efectoDecision(estado, d)}
+            efecto={efectoDecision(estado, d, rutinaSi(d))}
+            rutina={rutinaSi(d)}
             elegida={elegida === d}
             disabled={bloqueado}
             grande={grande}
@@ -208,6 +212,14 @@ export function PanelDecision({ estado }: { estado: Estado }) {
         previsto={previsto}
         bloqueado={bloqueado}
         grande={grande}
+        rutinaSi={(d) =>
+          esRutina(
+            estado,
+            elegidas
+              .map((actual, j) => (j === i ? d : actual))
+              .filter((x): x is DecisionId => x !== null),
+          )
+        }
         onElegir={(d) => fijar(elegidas.map((actual, j) => (j === i ? d : actual)))}
       />
     )

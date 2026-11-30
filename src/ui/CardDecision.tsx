@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { Efecto } from '../core/simulacion.ts'
 import type { DecisionId } from '../data/balance.ts'
+import { BALANCE } from '../data/balance.ts'
 import { conSigno, DECISIONES_CORTAS, INTENCION, n1 } from './textos.ts'
 
 const TRAZOS: Record<DecisionId, string> = {
@@ -21,11 +22,16 @@ export function IconoDecision({ decision }: { decision: DecisionId }) {
   )
 }
 
-/** Efectos de una acción como etiquetas cortas con unidades. */
-export function Efectos({ efecto }: { efecto: Efecto }) {
+/** Efectos de una acción como etiquetas cortas con unidades. Con rutina, las horas ya vienen recortadas. */
+export function Efectos({ efecto, rutina = false }: { efecto: Efecto; rutina?: boolean }) {
   return (
     <span className="efectos">
       <span>{efecto.hor ? `+${n1(efecto.hor)} h` : 'Sin estudio'}</span>
+      {rutina && efecto.hor > 0 && (
+        <span className="rutina">
+          rutina {conSigno(Math.round((BALANCE.rutina.multHor - 1) * 100))} % h
+        </span>
+      )}
       {efecto.ent > 0 && <span>{efecto.ent} trabajo</span>}
       <span className={efecto.estres > 0 ? 'sube' : 'baja'}>{conSigno(efecto.estres)} estrés</span>
     </span>
@@ -35,6 +41,8 @@ export function Efectos({ efecto }: { efecto: Efecto }) {
 interface Props {
   decision: DecisionId
   efecto: Efecto
+  /** Si con esta acción la semana queda en rutina (las horas del efecto ya lo incluyen). */
+  rutina?: boolean
   elegida: boolean
   disabled: boolean
   /** La versión grande añade la línea que explica para qué sirve la acción. */
@@ -43,7 +51,15 @@ interface Props {
 }
 
 /** Una acción posible para un curso: qué es, qué efecto tiene esta semana y si está elegida. */
-export function CardDecision({ decision, efecto, elegida, disabled, grande, onElegir }: Props) {
+export function CardDecision({
+  decision,
+  efecto,
+  rutina,
+  elegida,
+  disabled,
+  grande,
+  onElegir,
+}: Props) {
   const detalle = useId()
   return (
     <button
@@ -64,7 +80,7 @@ export function CardDecision({ decision, efecto, elegida, disabled, grande, onEl
       </span>
       <span id={detalle} className="card-detalle">
         {grande && <span className="intencion">{INTENCION[decision]}</span>}
-        <Efectos efecto={efecto} />
+        <Efectos efecto={efecto} rutina={rutina} />
       </span>
     </button>
   )

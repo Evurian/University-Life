@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BALANCE, type DificultadId } from '../data/balance.ts'
 import { NOMBRES_ASIGNATURAS, useJuego } from '../store/juego.ts'
 import { ComoSeJuega } from './ComoSeJuega.tsx'
+import { ExportarRegistro } from './ExportarRegistro.tsx'
 import { DIFICULTADES, GUARDADO } from './textos.ts'
 
 const CANTIDADES = [3, 4].filter((n) => n >= BALANCE.asignaturasMin && n <= BALANCE.asignaturasMax)
@@ -98,6 +99,7 @@ export function Inicio() {
           Empezar
         </button>
       </p>
+      <ExportarRegistro />
     </main>
   )
 }

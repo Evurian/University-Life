@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T00:00:00Z",
+  "title": "Design System: UniversityLife",
+  "extensions": {
+    "colorMeta": {
+      "azul-tinta": { "role": "primary", "displayName": "Azul tinta", "tonalRamp": ["#0b1017", "#121b27", "#192536", "#1f2f44", "#4f5d71", "#86909d", "#bdc2ca", "#e5e7ea"] },
+      "azul-tinta-profundo": { "role": "primary", "displayName": "Azul tinta profundo" },
+      "azul-claro": { "role": "primary", "displayName": "Azul claro", "tonalRamp": ["#424649", "#6e7479", "#9aa2a9", "#c2ccd5", "#e3edf5", "#ecf2f8", "#f5f8fb", "#fbfcfd"] },
+      "violeta-trabajo": { "role": "secondary", "displayName": "Violeta trabajo", "tonalRamp": ["#251d32", "#3d3054", "#554376", "#6b5494", "#957fb9", "#b6a7cf", "#d7cfe5", "#efecf5"] },
+      "salvia": { "role": "tertiary", "displayName": "Salvia (zona verde, solo relleno)", "tonalRamp": ["#242d25", "#3c4c3e", "#546a56", "#6a856c", "#93ac95", "#b5c6b6", "#d7e0d7", "#eff3ef"] },
+      "salvia-texto": { "role": "tertiary", "displayName": "Salvia texto (5.66:1 sobre marfil)" },
+      "ambar": { "role": "tertiary", "displayName": "Ámbar (zona amarilla, solo relleno)", "tonalRamp": ["#413114", "#6d5221", "#98732e", "#bf9039", "#e1b667", "#eacd97", "#f4e4c6", "#faf4e8"] },
+      "ambar-texto": { "role": "tertiary", "displayName": "Ámbar texto (5.44:1 sobre marfil)" },
+      "coral": { "role": "tertiary", "displayName": "Coral (zona roja, solo relleno)", "tonalRamp": ["#41201d", "#6d3631", "#984c45", "#bf5f56", "#e18981", "#eaaea9", "#f4d3d0", "#faedec"] },
+      "coral-texto": { "role": "tertiary", "displayName": "Coral texto (5.41:1 sobre marfil)" },
+      "aviso-fondo": { "role": "tertiary", "displayName": "Fondo de aviso" },
+      "peligro-fondo": { "role": "tertiary", "displayName": "Fondo de peligro" },
+      "favorable-fondo": { "role": "tertiary", "displayName": "Fondo favorable" },
+      "destello": { "role": "tertiary", "displayName": "Destello de cambio" },
+      "marfil": { "role": "neutral", "displayName": "Marfil", "tonalRamp": ["#4a4a48", "#7c7b78", "#adaca7", "#d9d8d2", "#f9f7f2", "#fbfaf6", "#fdfcfa", "#fefefd"] },
+      "blanco-papel": { "role": "neutral", "displayName": "Blanco papel" },
+      "pizarra": { "role": "neutral", "displayName": "Pizarra", "tonalRamp": ["#171d23", "#27303b", "#374352", "#455467", "#717f91", "#9ea7b3", "#cacfd6", "#eaecee"] },
+      "borde-crudo": { "role": "neutral", "displayName": "Borde crudo" },
+      "borde-crudo-fuerte": { "role": "neutral", "displayName": "Borde crudo fuerte" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Título de pantalla: «Semana 1 de 16», inicio y cierre." },
+      "cifra": { "displayName": "Cifra", "purpose": "Cifras protagonistas: estrés (2rem) y rendimiento (2.6rem)." },
+      "headline": { "displayName": "Headline", "purpose": "Curso en la vista uno a uno y título del modal de evento." },
+      "title": { "displayName": "Title", "purpose": "Títulos de sección con paso numerado, nombres de curso, valores de métrica y botón principal." },
+      "body": { "displayName": "Body", "purpose": "Texto corriente." },
+      "body-s": { "displayName": "Body S", "purpose": "Intención de acción, notas, avisos y texto secundario." },
+      "label": { "displayName": "Label", "purpose": "Etiquetas de métrica, efectos, leyendas y antetítulos. 13 px es el mínimo." }
+    },
+    "shadows": [
+      { "name": "sombra", "value": "0 1px 2px rgb(35 53 77 / 6%), 0 4px 14px rgb(35 53 77 / 7%)", "purpose": "Reposo: paneles, cards y tarjetas." },
+      { "name": "sombra-alta", "value": "0 2px 4px rgb(35 53 77 / 8%), 0 10px 24px rgb(35 53 77 / 12%)", "purpose": "Hover de cards y casillas; modales." },
+      { "name": "barra-inferior", "value": "0 -6px 16px rgb(35 53 77 / 8%)", "purpose": "Barra de confirmación fija." },
+      { "name": "anillo", "value": "0 0 0 3px #dce8f2, 0 0 0 5px #23354d", "purpose": "Semana actual en el calendario." },
+      { "name": "velo", "value": "rgb(22 36 58 / 60%)", "purpose": "Fondo de modales." }
+    ],
+    "motion": [
+      { "name": "estado", "value": "0.15s ease", "purpose": "Cambios de fondo, borde y color en botones y cards." },
+      { "name": "rebote-visto", "value": "0.25s cubic-bezier(0.3, 1.6, 0.5, 1)", "purpose": "Entrada del visto al elegir una card." },
+      { "name": "rebote-aguja", "value": "0.7s cubic-bezier(0.3, 1.4, 0.5, 1)", "purpose": "Nivel del cerebro y aguja de la escala de estrés." },
+      { "name": "subir-modal", "value": "0.3s cubic-bezier(0.3, 1.3, 0.5, 1)", "purpose": "Entrada de modales." },
+      { "name": "entrar", "value": "0.25–0.4s ease-out", "purpose": "Avisos, resumen y curso en vista uno a uno." },
+      { "name": "destello", "value": "0.9s ease-out", "purpose": "Valor que acaba de cambiar." },
+      { "name": "latido", "value": "1.6s ease-in-out infinite", "purpose": "Botón principal cuando ya se puede confirmar." },
+      { "name": "reduced-motion", "value": "animation: none; transition: none", "purpose": "Se anula todo con prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "una-columna", "value": "960px" },
+      { "name": "estrecho", "value": "700px" },
+      { "name": "container-cursos", "value": "460px" },
+      { "name": "container-decision", "value": "760px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal de cada pantalla: Empezar, Confirmar semana.",
+      "html": "<button class=\"ds-btn-principal\">Confirmar semana</button>",
+      "css": ".ds-btn-principal { font: 650 1.125rem/1.3 var(--fuente, 'Inter Variable', system-ui, sans-serif); min-height: 44px; padding: 10px 30px; border: 1px solid var(--acento, #23354d); border-radius: 999px; background: var(--acento, #23354d); color: #fff; cursor: pointer; transition: background-color 0.15s, transform 0.1s; } .ds-btn-principal:hover { background: var(--acento-fuerte, #16243a); } .ds-btn-principal:active { transform: scale(0.98); } .ds-btn-principal:focus-visible { outline: 3px solid var(--balanceada, #7a5fa8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Botón por defecto: atajos, navegación, acciones secundarias.",
+      "html": "<button class=\"ds-btn\">Descansar en todos</button>",
+      "css": ".ds-btn { font: 400 1rem/1.5 var(--fuente, 'Inter Variable', system-ui, sans-serif); min-height: 44px; padding: 6px 14px; border: 1px solid var(--borde, #ddd8cc); border-radius: 9px; background: var(--panel, #fff); color: var(--texto, #23354d); cursor: pointer; transition: border-color 0.15s, transform 0.1s; } .ds-btn:hover { border-color: var(--acento, #23354d); } .ds-btn:active { transform: scale(0.98); } .ds-btn:focus-visible { outline: 3px solid var(--balanceada, #7a5fa8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón de peligro",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Acciones destructivas, como abandonar la carrera.",
+      "html": "<button class=\"ds-btn-peligro\">Abandonar la carrera</button>",
+      "css": ".ds-btn-peligro { font: 400 1rem/1.5 var(--fuente, 'Inter Variable', system-ui, sans-serif); min-height: 44px; padding: 6px 14px; border: 1px solid var(--roja-texto, #b23b30); border-radius: 9px; background: var(--panel, #fff); color: var(--roja-texto, #b23b30); cursor: pointer; } .ds-btn-peligro:hover { background: var(--peligro-fondo, #fbe6e3); } .ds-btn-peligro:focus-visible { outline: 3px solid var(--balanceada, #7a5fa8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Card de decisión",
+      "kind": "custom",
+      "refersTo": "card-decision",
+      "description": "Una acción posible para un curso, con icono, nombre y efectos de esta semana. La segunda aparece elegida.",
+      "html": "<div class=\"ds-cards\"><button class=\"ds-card\" style=\"--decision:#23354d\" aria-pressed=\"false\"><span class=\"ds-card-titulo\"><svg class=\"ds-icono\" viewBox=\"0 0 24 24\"><path d=\"M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5m0-13c2-1.5 5-2 8-1.5v13c-3-.5-6 0-8 1.5m0-13v13\"/></svg>Estudiar a fondo</span><span class=\"ds-efectos\"><span>+15.4 h</span><span class=\"sube\">+5 estrés</span></span></button><button class=\"ds-card elegida\" style=\"--decision:#7a5fa8\" aria-pressed=\"true\"><span class=\"ds-card-titulo\"><svg class=\"ds-icono\" viewBox=\"0 0 24 24\"><path d=\"M7 3h7l4 4v14H7zM14 3v4h4M9.5 14.5l2 2 3.5-4\"/></svg>Trabajo semanal<span class=\"ds-visto\">✓</span></span><span class=\"ds-efectos\"><span>+6.6 h</span><span>1 trabajo</span><span class=\"sube\">+2 estrés</span></span></button><button class=\"ds-card\" style=\"--decision:#4e5f75\" aria-pressed=\"false\"><span class=\"ds-card-titulo\"><svg class=\"ds-icono\" viewBox=\"0 0 24 24\"><path d=\"M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z\"/></svg>Descansar</span><span class=\"ds-efectos\"><span>Sin estudio</span><span class=\"baja\">−6 estrés</span></span></button></div>",
+      "css": ".ds-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px; background: var(--fondo, #f7f5ef); border-radius: 14px; } .ds-card { position: relative; display: grid; align-content: start; gap: 10px; min-height: 96px; padding: 14px; border: 2px solid var(--borde, #ddd8cc); border-radius: 9px; background: var(--panel, #fff); color: var(--texto, #23354d); font: inherit; font-family: var(--fuente, 'Inter Variable', system-ui, sans-serif); text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgb(35 53 77 / 6%), 0 4px 14px rgb(35 53 77 / 7%); transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s, transform 0.15s; } .ds-card:hover { border-color: var(--decision); transform: translateY(-2px); box-shadow: 0 2px 4px rgb(35 53 77 / 8%), 0 10px 24px rgb(35 53 77 / 12%); } .ds-card:focus-visible { outline: 3px solid #7a5fa8; outline-offset: 2px; } .ds-card.elegida { border-color: var(--decision); background: var(--acento-suave, #dce8f2); } .ds-card-titulo { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 650; line-height: 1.25; } .ds-icono { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--decision); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .ds-visto { position: absolute; top: -9px; right: -9px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--decision); color: #fff; font-size: 0.8125rem; } .ds-efectos { display: flex; flex-wrap: wrap; gap: 4px; } .ds-efectos span { padding: 2px 9px; border-radius: 999px; background: var(--fondo, #f7f5ef); font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-card.elegida .ds-efectos span { background: #fff; } .ds-efectos .sube { color: var(--roja-texto, #b23b30); } .ds-efectos .baja { color: var(--verde-texto, #3f6b45); }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Contenedor de papel para el estado y la decisión.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-titulo\"><span class=\"ds-paso\">1</span>Elige qué hacer en cada curso</h2><p class=\"ds-panel-nota\">Elegir una card no resuelve la semana: puedes cambiarla hasta confirmar.</p></section>",
+      "css": ".ds-panel { background: var(--panel, #fff); border: 1px solid var(--borde, #ddd8cc); border-radius: 14px; box-shadow: 0 1px 2px rgb(35 53 77 / 6%), 0 4px 14px rgb(35 53 77 / 7%); padding: 20px; color: var(--texto, #23354d); font-family: var(--fuente, 'Inter Variable', system-ui, sans-serif); } .ds-panel-titulo { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.01em; } .ds-paso { display: inline-grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; border: 2px solid var(--acento, #23354d); background: var(--acento, #23354d); color: #fff; font-size: 0.875rem; font-weight: 700; } .ds-panel-nota { margin: 0; font-size: 0.875rem; color: var(--tenue, #4e5f75); }"
+    },
+    {
+      "name": "Aviso",
+      "kind": "custom",
+      "refersTo": "aviso",
+      "description": "Aviso antes de confirmar (rutina, parcial) y su variante de peligro (crisis, colapso).",
+      "html": "<div class=\"ds-avisos\"><p class=\"ds-aviso\">Semana de rutina: −2 de estrés, pero −20 % de horas de estudio.</p><p class=\"ds-aviso peligro\">Con este plan cruzas 80 de estrés: entrarás en crisis.</p></div>",
+      "css": ".ds-avisos { display: grid; gap: 8px; font-family: var(--fuente, 'Inter Variable', system-ui, sans-serif); color: var(--texto, #23354d); } .ds-aviso { margin: 0; padding: 8px 12px; border-left: 4px solid var(--amarilla, #d9a441); border-radius: 9px; background: var(--aviso-fondo, #fbf1d8); font-size: 0.875rem; } .ds-aviso.peligro { border-left-color: var(--roja, #d96c62); background: var(--peligro-fondo, #fbe6e3); }"
+    },
+    {
+      "name": "Selector de vista",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "Cambia entre ver todos los cursos o uno a uno.",
+      "html": "<div class=\"ds-selector\" role=\"group\"><button aria-pressed=\"true\">Todos los cursos</button><button aria-pressed=\"false\">Uno a uno</button></div>",
+      "css": ".ds-selector { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--borde, #ddd8cc); border-radius: 999px; background: var(--fondo, #f7f5ef); font-family: var(--fuente, 'Inter Variable', system-ui, sans-serif); } .ds-selector button { min-height: 38px; padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--texto, #23354d); font: inherit; font-size: 0.875rem; cursor: pointer; } .ds-selector button[aria-pressed='true'] { background: var(--panel, #fff); font-weight: 600; box-shadow: 0 1px 2px rgb(35 53 77 / 6%), 0 4px 14px rgb(35 53 77 / 7%); } .ds-selector button:focus-visible { outline: 3px solid #7a5fa8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Lectura de estrés",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Cifra de estrés con zona nombrada; nunca solo color.",
+      "html": "<div class=\"ds-estres\"><span class=\"ds-estres-titulo\">Estrés</span><span class=\"ds-estres-valor\">20 %</span><span class=\"ds-zona\">Zona <b>Verde</b></span></div>",
+      "css": ".ds-estres { display: grid; gap: 2px; font-family: var(--fuente, 'Inter Variable', system-ui, sans-serif); color: var(--texto, #23354d); } .ds-estres-titulo { font-size: 0.875rem; color: var(--tenue, #4e5f75); } .ds-estres-valor { font-size: 2rem; font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--verde-texto, #3f6b45); } .ds-zona b { color: var(--verde-texto, #3f6b45); font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La agenda del estudiante",
+    "overview": "UniversityLife se ve como un planificador bien llevado: papel marfil, tinta azul y cada semana en su casilla. Es un sistema académico y personal, no corporativo. Lo que importa son la semana, el estrés y la decisión de cada curso, y todo lo demás les sirve de apoyo. La densidad es la de una agenda: hay mucha información, pero ordenada en bloques que se leen de un vistazo, con etiqueta, cifra y estado.\n\nEl carácter lúdico está en los detalles táctiles, no en la decoración. Las cards se levantan un poco al pasar el cursor y el visto aparece con un rebote corto. La cifra de estrés destella cuando cambia y el botón de confirmar late cuando ya se puede pulsar. El único elemento ilustrado es el cerebro del indicador de estrés. No hay personajes, mascotas ni gradientes decorativos.\n\nEl color tiene significado de juego. Verde salvia, ámbar y coral son las zonas de estrés y no se usan para nada más. El azul tinta guía la lectura y la acción principal. El violeta distingue la acción intermedia, Trabajo semanal.",
+    "keyCharacteristics": [
+      "Fondo marfil cálido con superficies de papel blanco y bordes color crudo.",
+      "Una sola familia tipográfica, Inter, con cifras pesadas (750) y tabulares.",
+      "Profundidad ligera: sombras suaves y difusas tintadas de azul tinta, nunca negras.",
+      "Esquinas suavemente redondeadas; píldoras para la acción principal y las etiquetas de efecto.",
+      "Movimiento táctil y tranquilo: subidas de 2 px, rebotes cortos y nada que ralentice la partida."
+    ],
+    "rules": [
+      { "name": "The Zone Meaning Rule", "body": "Salvia, ámbar y coral significan zona de estrés: verde hasta 40, amarilla de 41 a 75, roja desde 76. Ningún uso decorativo puede contradecirlo.", "section": "colors" },
+      { "name": "The Fill-Not-Text Rule", "body": "Los tres rellenos de zona nunca se usan para texto ni iconos sobre marfil o blanco; para eso están sus variantes -texto.", "section": "colors" },
+      { "name": "The Never-Color-Alone Rule", "body": "Todo estado lleva además una cifra, una etiqueta o un icono (◆ favorable, ▲ adverso, nombre de la zona).", "section": "colors" },
+      { "name": "The 13 px Floor Rule", "body": "Ningún texto HTML baja de 13 px (--t-min). Las únicas excepciones son las etiquetas del cerebro, que son SVG escalado y se ven a unos 13.9 px.", "section": "typography" },
+      { "name": "The Tabular Figures Rule", "body": "Las cifras que se comparan o cambian (efectos, notas, estrés) usan cifras tabulares para no bailar.", "section": "typography" },
+      { "name": "The Decision-First Rule", "body": "En cada curso, las cards de acción ocupan todo el ancho y los datos del curso van en una franja encima. La decisión es lo principal y los datos la acompañan.", "section": "layout" },
+      { "name": "The Lift-On-Intent Rule", "body": "Una superficie interactiva sube 2 px y pasa a la sombra alzada solo al pasar el cursor. La selección se marca con color y borde, no con más altura.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do sacar todo color, tamaño, espacio, radio y sombra de las variables de src/ui/estilos.css; ningún componente lleva valores sueltos.",
+      "Do usar las variantes -texto de zona para cualquier texto o icono con significado de estrés.",
+      "Do acompañar cada estado con cifra, etiqueta o icono, además del color.",
+      "Do mantener objetivos táctiles de al menos 44 px y texto de al menos 13 px.",
+      "Do limitar el movimiento a funciones concretas (seleccionar, cambiar un valor, confirmar, revelar notas, entrar en crisis) y anularlo todo con prefers-reduced-motion.",
+      "Do dar a cada acción su color propio (azul tinta, violeta, pizarra) en icono, punto del calendario y borde de selección."
+    ],
+    "donts": [
+      "Don't usar salvia, ámbar o coral como decoración ni contra su significado de zona.",
+      "Don't añadir gradientes decorativos, personajes, mascotas ni ilustraciones grandes; el cerebro es el único elemento ilustrado.",
+      "Don't escalar casillas o texto con transform: scale para destacar: pixela. Usa color, borde y anillo.",
+      "Don't usar sombras negras ni desenfoques de fondo; las sombras van tintadas de azul tinta.",
+      "Don't cargar fuentes de servicios externos ni añadir una segunda familia sin motivo; Inter va empaquetada.",
+      "Don't escribir cifras de juego en los componentes; los efectos y las estimaciones vienen del núcleo."
+    ]
+  }
+}

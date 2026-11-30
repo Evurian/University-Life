@@ -131,6 +131,106 @@ export const EVENTOS: DatosEvento[] = [
       { texto: 'Agradecer y tomarte la tarde', efecto: { estres: -6 } },
     ],
   },
+  {
+    id: 'horas_consulta',
+    tipo: 'bueno',
+    titulo: 'Horas de consulta',
+    situacion: 'El profesor de {curso} abre horas de consulta esta semana.',
+    opciones: [
+      { texto: 'Llevar todas tus dudas', efecto: { horas: 6 } },
+      { texto: 'Preguntar lo justo y salir', efecto: { horas: 3, estres: -2 } },
+    ],
+  },
+  {
+    id: 'practica_aplazada',
+    tipo: 'bueno',
+    titulo: 'Práctica aplazada',
+    situacion: 'Postergan una práctica de {curso} para la próxima semana.',
+    opciones: [
+      { texto: 'Respirar y bajar el ritmo', efecto: { estres: -8 } },
+      { texto: 'Aprovechar para adelantar', efecto: { horas: 5 } },
+    ],
+  },
+  {
+    id: 'sala_estudio',
+    tipo: 'bueno',
+    titulo: 'Sala de estudio nueva',
+    situacion: 'Abren una sala silenciosa cerca de tu facultad.',
+    opciones: [
+      { texto: 'Instalarte allí toda la semana', efecto: { multHoras: 1.2 } },
+      { texto: 'Ir solo a leer sin apuro', efecto: { estres: -5 } },
+    ],
+  },
+  {
+    id: 'companero_explica',
+    tipo: 'bueno',
+    titulo: 'Un compañero te explica',
+    situacion: 'Alguien de tu salón domina {curso} y se ofrece a explicarte.',
+    opciones: [
+      { texto: 'Pasar la tarde resolviendo ejercicios', efecto: { horas: 6 } },
+      { texto: 'Repasar lo básico con un café', efecto: { horas: 3, estres: -3 } },
+    ],
+  },
+  {
+    id: 'cumpleanos',
+    tipo: 'bueno',
+    titulo: 'Cumpleaños de un amigo',
+    situacion: 'Te invitan a celebrar el sábado con tu grupo de siempre.',
+    opciones: [
+      { texto: 'Quedarte hasta el final', efecto: { estres: -10 } },
+      { texto: 'Ir un rato y volver a {curso}', efecto: { estres: -4, horas: 2 } },
+    ],
+  },
+  {
+    id: 'curso_en_linea',
+    tipo: 'bueno',
+    titulo: 'Curso en línea gratuito',
+    situacion: 'Encuentras un curso corto y muy claro sobre {curso}.',
+    opciones: [
+      { texto: 'Hacerlo completo', efecto: { horas: 7 } },
+      { texto: 'Tomar solo sus técnicas de estudio', efecto: { multHoras: 1.1 } },
+    ],
+  },
+  {
+    id: 'parte_lista',
+    tipo: 'bueno',
+    titulo: 'Tu parte ya estaba lista',
+    situacion: 'Lo que avanzaste en {curso} basta para el trabajo de esta semana.',
+    opciones: [
+      { texto: 'Entregarlo de una vez', efecto: { trabajos: 1 } },
+      { texto: 'Darte la tarde libre', efecto: { estres: -6 } },
+    ],
+  },
+  {
+    id: 'domingo_libre',
+    tipo: 'bueno',
+    titulo: 'Un domingo sin pendientes',
+    situacion: 'Por una vez, el domingo amanece sin nada urgente.',
+    opciones: [
+      { texto: 'No abrir ni un cuaderno', efecto: { estres: -9 } },
+      { texto: 'Ordenar tu semana con calma', efecto: { multHoras: 1.15 } },
+    ],
+  },
+  {
+    id: 'egresado',
+    tipo: 'bueno',
+    titulo: 'Consejo de un egresado',
+    situacion: 'Un egresado de tu carrera te cuenta cómo organizaba sus semanas.',
+    opciones: [
+      { texto: 'Copiar su método de estudio', efecto: { multHoras: 1.2 } },
+      { texto: 'Quedarte con que todo pasa', efecto: { estres: -6 } },
+    ],
+  },
+  {
+    id: 'vale_comedor',
+    tipo: 'bueno',
+    titulo: 'Vales de comedor',
+    situacion: 'Bienestar universitario te da vales de almuerzo por esta semana.',
+    opciones: [
+      { texto: 'Comer sin preocuparte de nada', efecto: { estres: -7 } },
+      { texto: 'Usar el tiempo de cocinar para {curso}', efecto: { horas: 4 } },
+    ],
+  },
 
   // Malos: las dos opciones cuestan
   {
@@ -231,6 +331,106 @@ export const EVENTOS: DatosEvento[] = [
     opciones: [
       { texto: 'Irte a estudiar a otro sitio', efecto: { estres: 5 } },
       { texto: 'Dar la tarde por perdida en {curso}', efecto: { horas: -5 } },
+    ],
+  },
+  {
+    id: 'mudanza',
+    tipo: 'malo',
+    titulo: 'Mudanza imprevista',
+    situacion: 'Tienes que dejar tu cuarto antes de lo previsto.',
+    opciones: [
+      { texto: 'Mudarte con calma', efecto: { multHoras: 0.8 } },
+      { texto: 'Hacerlo todo en una noche', efecto: { estres: 8 } },
+    ],
+  },
+  {
+    id: 'entregas_cruzadas',
+    tipo: 'malo',
+    titulo: 'Entregas cruzadas',
+    situacion: 'Una entrega de {curso} cae el mismo día que otra.',
+    opciones: [
+      { texto: 'Trabajar hasta tarde en las dos', efecto: { estres: 7 } },
+      { texto: 'Dejar pasar la de {curso}', efecto: { trabajos: -1 } },
+    ],
+  },
+  {
+    id: 'cambio_profesor',
+    tipo: 'malo',
+    titulo: 'Cambio de profesor',
+    situacion: 'En {curso} entra un profesor nuevo que empieza desde otro enfoque.',
+    opciones: [
+      { texto: 'Ponerte al día con su material', efecto: { estres: 5 } },
+      { texto: 'Seguir con tus apuntes de antes', efecto: { horas: -5 } },
+    ],
+  },
+  {
+    id: 'turno_extra',
+    tipo: 'malo',
+    titulo: 'Turno extra',
+    situacion: 'En tu trabajo de medio tiempo te piden cubrir varios turnos.',
+    opciones: [
+      { texto: 'Aceptar y estudiar menos', efecto: { multHoras: 0.75 } },
+      { texto: 'Hacer los turnos sin soltar nada', efecto: { estres: 9 } },
+    ],
+  },
+  {
+    id: 'archivo_perdido',
+    tipo: 'malo',
+    titulo: 'Archivo perdido',
+    situacion: 'Se corrompe el archivo de tu trabajo de {curso} y no tienes copia.',
+    opciones: [
+      { texto: 'Rehacerlo desde cero', efecto: { estres: 7 } },
+      { texto: 'Asumir que no lo entregas', efecto: { trabajos: -1 } },
+    ],
+  },
+  {
+    id: 'obras',
+    tipo: 'malo',
+    titulo: 'Obras frente a casa',
+    situacion: 'Empiezan a romper la pista frente a tu ventana.',
+    opciones: [
+      { texto: 'Buscar otro sitio para estudiar', efecto: { multHoras: 0.8 } },
+      { texto: 'Estudiar con el ruido', efecto: { estres: 6 } },
+    ],
+  },
+  {
+    id: 'tramite',
+    tipo: 'malo',
+    titulo: 'Trámite urgente',
+    situacion: 'La oficina de matrícula te pide un documento con plazo inmediato.',
+    opciones: [
+      { texto: 'Hacer cola toda la mañana', efecto: { estres: 4 } },
+      { texto: 'Faltar a una clase de {curso}', efecto: { horas: -4 } },
+    ],
+  },
+  {
+    id: 'companero_falla',
+    tipo: 'malo',
+    titulo: 'Tu compañero no cumplió',
+    situacion: 'Quien iba a hacer su parte en {curso} desaparece.',
+    opciones: [
+      { texto: 'Cubrir su parte', efecto: { estres: 6 } },
+      { texto: 'Presentar lo que hay', efecto: { horas: -4 } },
+    ],
+  },
+  {
+    id: 'plataforma_caida',
+    tipo: 'malo',
+    titulo: 'Se cayó la plataforma',
+    situacion: 'El aula virtual no funciona y el material de {curso} no aparece.',
+    opciones: [
+      { texto: 'Conseguirlo entre compañeros', efecto: { estres: 5 } },
+      { texto: 'Esperar a que vuelva', efecto: { horas: -4 } },
+    ],
+  },
+  {
+    id: 'amigo_mal',
+    tipo: 'malo',
+    titulo: 'Un amigo te necesita',
+    situacion: 'Alguien cercano pasa por un mal momento y te busca.',
+    opciones: [
+      { texto: 'Dedicarle varias tardes', efecto: { multHoras: 0.85 } },
+      { texto: 'Atenderlo sin dejar de estudiar', efecto: { estres: 6 } },
     ],
   },
 ]

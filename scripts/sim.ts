@@ -444,6 +444,36 @@ for (const o of ['forzar', 'reposo', 'retiro'] as const) {
   ])
 }
 
+// Repetición: qué parte de los eventos de una segunda partida ya salió en la primera.
+const idsEventos = (semilla: number, nivel: DificultadId) => {
+  let e = crearPartida(semilla, CURSADAS, nivel)
+  while (e.fase !== 'fin') {
+    if (e.fase === 'crisis') e = resolverCrisis(e, 'reposo')
+    else if (e.fase === 'evento') e = resolverEvento(e, eventoVoraz(e))
+    else
+      e = aplicarDecisiones(
+        e,
+        continuacion.decidir(e, () => 0.5),
+      )
+  }
+  return e.historial.flatMap((r) => (r.evento ? [r.evento.id] : []))
+}
+for (const nivel of NIVELES) {
+  let repetidos = 0
+  let total = 0
+  for (let semilla = 1; semilla <= partidas; semilla++) {
+    const primera = new Set(idsEventos(semilla, nivel))
+    const segunda = idsEventos(semilla + partidas, nivel)
+    repetidos += segunda.filter((id) => primera.has(id)).length
+    total += segunda.length
+  }
+  const parte = repetidos / Math.max(1, total)
+  criterios.push([
+    `En ${nivel}, menos del 30 % de los eventos de la segunda partida se repite (${(100 * parte).toFixed(1)} %)`,
+    parte < 0.3,
+  ])
+}
+
 console.log('\nCriterios de balance')
 for (const [texto, cumple] of criterios) console.log(`${cumple ? '  OK  ' : ' FALLA'}  ${texto}`)
 process.exitCode = criterios.every(([, cumple]) => cumple) ? 0 : 1

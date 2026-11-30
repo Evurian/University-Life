@@ -1,6 +1,7 @@
 import { resultado, type Estado } from '../core/simulacion.ts'
 import { BALANCE } from '../data/balance.ts'
 import { useJuego } from '../store/juego.ts'
+import { ExportarRegistro } from './ExportarRegistro.tsx'
 import { FINALES, n1 } from './textos.ts'
 
 export function PantallaFinal({ estado }: { estado: Estado }) {
@@ -86,6 +87,7 @@ export function PantallaFinal({ estado }: { estado: Estado }) {
       <button type="button" className="principal" onClick={salir}>
         Jugar de nuevo
       </button>
+      <ExportarRegistro />
     </main>
   )
 }

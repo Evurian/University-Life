@@ -144,6 +144,27 @@ describe('interfaz', () => {
     expect(calculo.textContent).not.toBe(conRutina)
   })
 
+  it('las cards muestran las horas con el recorte de la rutina cuando corresponde', () => {
+    useJuego.getState().nueva(4, null, 1)
+    render(<App />)
+    const card = () =>
+      within(screen.getByRole('group', { name: 'Cálculo' })).getByRole('button', {
+        name: 'Estudiar a fondo',
+      })
+    const sinRutina = card().textContent
+    expect(sinRutina).not.toContain('rutina')
+
+    clic('Estudiar a fondo en todos')
+    expect(card().textContent).toContain('rutina')
+    const horas = (t: string | null) => Number(/\+([\d.]+) h/.exec(t ?? '')![1])
+    expect(horas(card().textContent)).toBeCloseTo(horas(sinRutina) * BALANCE.rutina.multHor, 1)
+
+    // Si otro curso rompe la rutina, la card vuelve a las horas normales
+    const redaccion = screen.getByRole('group', { name: 'Redacción' })
+    fireEvent.click(within(redaccion).getByRole('button', { name: 'Descansar' }))
+    expect(card().textContent).toBe(sinRutina)
+  })
+
   it('las cards de acción muestran su efecto real de esta semana', () => {
     useJuego.getState().nueva(4, null, 1)
     render(<App />)
