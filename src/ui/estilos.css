@@ -1305,6 +1305,19 @@ small.alerta {
   margin: 0 0 var(--espacio-s);
 }
 
+.por-que {
+  margin-top: var(--espacio-s);
+}
+
+.por-que summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.por-que ul {
+  margin-top: var(--espacio-s);
+}
+
 .linea-evento {
   display: block;
   margin-top: 4px;

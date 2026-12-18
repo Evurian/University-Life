@@ -1,5 +1,6 @@
 import {
   cursaba,
+  desglosarNota,
   esRutina,
   parcialDeSemana,
   zonaDe,
@@ -9,7 +10,15 @@ import {
 import { BALANCE } from '../data/balance.ts'
 import { eventoPorId } from '../data/eventos.ts'
 import { useJuego } from '../store/juego.ts'
-import { conSigno, DECISIONES_CORTAS, n1, textoEvento, TIPO_EVENTO, ZONAS } from './textos.ts'
+import {
+  conSigno,
+  conSigno1,
+  DECISIONES_CORTAS,
+  n1,
+  textoEvento,
+  TIPO_EVENTO,
+  ZONAS,
+} from './textos.ts'
 
 /**
  * Solo merece aviso lo que el indicador de estrés y la tabla no cuentan por sí solos.
@@ -90,6 +99,50 @@ function TablaParcial({ registro, estado }: { registro: RegistroSemana; estado: 
   )
 }
 
+/** Cuenta, curso por curso, de dónde sale cada nota: la misma fórmula que usa el núcleo. */
+function PorQueNotas({ registro, estado }: { registro: RegistroSemana; estado: Estado }) {
+  if (!registro.notas || !registro.detalle) return null
+  const zona = zonaDe(registro.estres)
+  return (
+    <details className="por-que">
+      <summary>¿Por qué estas notas?</summary>
+      <ul>
+        {registro.detalle.map((detalle, i) => {
+          const curso = estado.asignaturas[i]!
+          if (!cursaba(curso, registro.semana)) return null
+          if (!detalle.rendido) {
+            return (
+              <li key={i}>
+                <strong>{curso.nombre}:</strong> no se rindió porque faltaron trabajos (hacen falta{' '}
+                {BALANCE.entregasRegularidad}).
+              </li>
+            )
+          }
+          const d = desglosarNota(
+            detalle.hor,
+            zona,
+            detalle.ruido,
+            detalle.bloqueo,
+            curso.horObjetivo,
+          )
+          return (
+            <li key={i}>
+              <strong>
+                {curso.nombre}: {n1(d.nota)}.
+              </strong>{' '}
+              Partes de {n1(d.base)}; tus horas ({n1(detalle.hor)} de {curso.horObjetivo}, el{' '}
+              {Math.round(d.avance * 100)} %) suman {n1(d.aporteHoras)}; la zona {ZONAS[zona]}{' '}
+              {conSigno1(d.modZona)}; el azar {conSigno1(d.ruido)}
+              {d.recorte !== 0 && ` y el tope de la escala ${conSigno1(d.recorte)}`}
+              {d.bloqueo && `; el bloqueo mental te quitó ${n1(d.perdidaBloqueo)}`}.
+            </li>
+          )
+        })}
+      </ul>
+    </details>
+  )
+}
+
 /** Aviso de lo ocurrido al cerrar la semana, cuando hubo algo fuera de lo normal. */
 export function ResumenSemana({ estado }: { estado: Estado }) {
   const notables = useJuego((s) => s.resumen).filter(esNotable)
@@ -105,6 +158,7 @@ export function ResumenSemana({ estado }: { estado: Estado }) {
             <Incidencias registro={registro} estado={estado} />
             <LineaEvento registro={registro} estado={estado} />
             <TablaParcial registro={registro} estado={estado} />
+            <PorQueNotas registro={registro} estado={estado} />
           </li>
         ))}
       </ul>
@@ -160,6 +214,7 @@ export function DetalleSemana({ estado, semana, onCerrar }: DetalleProps) {
         <p className="nota">Semana de rutina: la misma decisión en todos los cursos.</p>
       )}
       <TablaParcial registro={registro} estado={estado} />
+      <PorQueNotas registro={registro} estado={estado} />
     </section>
   )
 }

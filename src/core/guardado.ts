@@ -49,7 +49,15 @@ const esquema = z.object({
       estres: z.number(),
       notas: z.array(z.number()).nullable(),
       detalle: z
-        .array(z.object({ hor: z.number(), bloqueo: z.boolean(), rendido: z.boolean() }))
+        .array(
+          z.object({
+            hor: z.number(),
+            bloqueo: z.boolean(),
+            rendido: z.boolean(),
+            // Las partidas guardadas antes de añadir el desglose no traen el azar.
+            ruido: z.number().default(0),
+          }),
+        )
         .nullable(),
       evento: evento.nullable(),
     }),

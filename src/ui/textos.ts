@@ -107,6 +107,8 @@ export const exigencia = (horObjetivo: number) =>
 export const textoEvento = (texto: string, curso: string) => texto.replaceAll('{curso}', curso)
 
 export const n1 = (valor: number) => valor.toFixed(1)
+/** Un decimal y signo explícito, para sumandos de una nota: «+3.2», «−0.4». */
+export const conSigno1 = (valor: number) => `${valor < 0 ? '−' : '+'}${Math.abs(valor).toFixed(1)}`
 export const conSigno = (valor: number) => (valor > 0 ? `+${valor}` : `${valor}`.replace('-', '−'))
 
 export const GUARDADO = {

@@ -72,6 +72,8 @@ export interface DetalleNota {
   bloqueo: boolean
   /** false si no se rindió por falta de regularidad. */
   rendido: boolean
+  /** Azar sumado a la nota; 0 si no se rindió. Con la zona del registro y las horas, explica la nota. */
+  ruido: number
 }
 
 /** Efecto de una decisión sobre una asignatura en la semana en curso. */
@@ -232,6 +234,54 @@ export function promedioProvisional(a: Asignatura): number | null {
   return suma / pesos
 }
 
+/** Cómo se compone una nota de parcial, en el orden en que se suma. */
+export interface DesgloseNota {
+  /** Puntos de partida, sin estudiar nada. */
+  base: number
+  /** Fracción del objetivo de horas alcanzada, de 0 a 1 (más horas no suman). */
+  avance: number
+  /** Puntos que aportan las horas estudiadas. */
+  aporteHoras: number
+  /** Ajuste de la zona de estrés en que se rindió. */
+  modZona: number
+  /** Azar de la semana. */
+  ruido: number
+  /** Ajuste por quedar fuera del rango 0–20; 0 si no hizo falta. */
+  recorte: number
+  bloqueo: boolean
+  /** Puntos que se pierden por el bloqueo mental; 0 si no hubo. */
+  perdidaBloqueo: number
+  nota: number
+}
+
+/** Descompone la nota de un parcial. Es la única fórmula: `notaParcial` la usa. */
+export function desglosarNota(
+  horTramo: number,
+  zona: ZonaId,
+  ruido: number,
+  bloqueo: boolean,
+  horObjetivo: number = BALANCE.nota.horObjetivo,
+): DesgloseNota {
+  const n = BALANCE.nota
+  const avance = Math.min(1, horTramo / horObjetivo)
+  const aporteHoras = n.rango * avance ** n.exponente
+  const modZona = BALANCE.zonas[zona].modParcial
+  const bruta = n.base + aporteHoras + modZona + ruido
+  const topeada = clamp(bruta, n.min, n.max)
+  const nota = bloqueo ? topeada / n.divisorBloqueo : topeada
+  return {
+    base: n.base,
+    avance,
+    aporteHoras,
+    modZona,
+    ruido,
+    recorte: topeada - bruta,
+    bloqueo,
+    perdidaBloqueo: topeada - nota,
+    nota,
+  }
+}
+
 export function notaParcial(
   horTramo: number,
   zona: ZonaId,
@@ -239,11 +289,7 @@ export function notaParcial(
   bloqueo: boolean,
   horObjetivo: number = BALANCE.nota.horObjetivo,
 ): number {
-  const n = BALANCE.nota
-  const avance = Math.min(1, horTramo / horObjetivo)
-  const bruta = n.base + n.rango * avance ** n.exponente + BALANCE.zonas[zona].modParcial + ruido
-  const nota = clamp(bruta, n.min, n.max)
-  return bloqueo ? nota / n.divisorBloqueo : nota
+  return desglosarNota(horTramo, zona, ruido, bloqueo, horObjetivo).nota
 }
 
 /** Nota esperada de un parcial con esas horas y ese estrés, sin ruido ni bloqueo. */
@@ -561,16 +607,17 @@ function registrar(
       // Un curso retirado ya no rinde parciales; su sitio en la lista se marca como no rendido.
       if (a.retirada !== null) {
         notas!.push(BALANCE.notaParcialSinRegularidad)
-        detalle!.push({ hor: a.horTramo, bloqueo: false, rendido: false })
+        detalle!.push({ hor: a.horTramo, bloqueo: false, rendido: false, ruido: 0 })
         return a
       }
       let nota: number = BALANCE.notaParcialSinRegularidad
       let bloqueo = false
+      let ruido = 0
       const rendido = !esUltimo || a.ent >= BALANCE.entregasRegularidad
       if (rendido) {
         let tirada: number
         ;[tirada, rng] = siguiente(rng)
-        const ruido = (tirada * 2 - 1) * BALANCE.nota.ruido
+        ruido = (tirada * 2 - 1) * BALANCE.nota.ruido
         if (zona === 'roja') {
           ;[tirada, rng] = siguiente(rng)
           bloqueo = tirada < BALANCE.nota.probBloqueo
@@ -578,7 +625,7 @@ function registrar(
         nota = notaParcial(a.horTramo, zona, ruido, bloqueo, a.horObjetivo)
       }
       notas!.push(nota)
-      detalle!.push({ hor: a.horTramo, bloqueo, rendido })
+      detalle!.push({ hor: a.horTramo, bloqueo, rendido, ruido })
       return { ...a, horTramo: 0, notas: [...a.notas, nota] }
     })
   }

@@ -8,6 +8,7 @@ import {
   estresPrevisto,
   margenEntregas,
   notaEstimada,
+  desglosarNota,
   notaParcial,
   promedioProvisional,
   provocaCrisis,
@@ -521,6 +522,45 @@ describe('ayudas para la interfaz', () => {
 
     const sinEntregas = jugar(nueva(), 'salud')
     expect(sinEntregas.historial[14]!.detalle![0]).toMatchObject({ rendido: false, bloqueo: false })
+  })
+
+  describe('desglose de la nota', () => {
+    it('las partes suman la nota, con o sin tope y bloqueo', () => {
+      for (const [hor, zona, ruido, bloqueo] of [
+        [0, 'verde', 0, false],
+        [20, 'amarilla', 0.4, false],
+        [40, 'verde', 1, false],
+        [0, 'roja', -1, false],
+        [40, 'roja', 0, true],
+      ] as const) {
+        const d = desglosarNota(hor, zona, ruido, bloqueo)
+        const suma = d.base + d.aporteHoras + d.modZona + d.ruido + d.recorte - d.perdidaBloqueo
+        expect(suma).toBeCloseTo(d.nota)
+        expect(d.nota).toBeCloseTo(notaParcial(hor, zona, ruido, bloqueo))
+      }
+    })
+
+    it('marca el tope y el bloqueo cuando los hubo', () => {
+      expect(desglosarNota(40, 'verde', 1, false).recorte).toBeLessThan(0)
+      expect(desglosarNota(20, 'amarilla', 0, false).recorte).toBe(0)
+      expect(desglosarNota(40, 'roja', 0, true).perdidaBloqueo).toBeCloseTo(7.5)
+      expect(desglosarNota(40, 'amarilla', 0, false).perdidaBloqueo).toBe(0)
+    })
+
+    it('el registro guarda lo necesario para reproducir cada nota', () => {
+      const e = jugar(nueva(), 'balanceada', 5)
+      const registro = e.historial[4]!
+      registro.detalle!.forEach((d, i) => {
+        const g = desglosarNota(
+          d.hor,
+          zonaDe(registro.estres),
+          d.ruido,
+          d.bloqueo,
+          e.asignaturas[i]!.horObjetivo,
+        )
+        expect(g.nota).toBeCloseTo(registro.notas![i]!)
+      })
+    })
   })
 })
 

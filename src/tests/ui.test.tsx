@@ -246,6 +246,13 @@ describe('interfaz', () => {
     expect(within(resumen).getAllByRole('row')).toHaveLength(1 + 4)
     const fila = screen.getByRole('group', { name: 'Cálculo' })
     expect(fila.textContent).toContain('Parciales:')
+
+    // El desglose explica cada nota con las partes de la fórmula.
+    const porQue = within(resumen).getByText('¿Por qué estas notas?').closest('details')!
+    expect(within(porQue).getAllByRole('listitem')).toHaveLength(4)
+    expect(porQue.textContent).toContain('Cálculo:')
+    expect(porQue.textContent).toContain('tus horas')
+    expect(porQue.textContent).toContain('el azar')
   })
 
   it('el calendario marca la semana en curso y las ya cerradas', () => {
